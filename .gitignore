@@ -1,0 +1,13 @@
+# Spreadsheets and generated label outputs (reproducible via scripts/data_labelling.py)
+*.csv
+Data/**/labels/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
