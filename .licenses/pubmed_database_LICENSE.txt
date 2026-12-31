@@ -1,0 +1,10 @@
+NCBI PubMed Database License & Usage Notification
+Timestamp: 2026-12-31T03:43:00Z
+
+Users of the pubmed-database skill should review the NCBI PubMed disclaimer
+and policies before using retrieved records:
+- Disclaimer: https://pubmed.ncbi.nlm.nih.gov/disclaimer/
+- Policies:   https://www.ncbi.nlm.nih.gov/home/about/policies/
+
+Always check the license of individual papers retrieved via PubMed / PMC
+for any reuse or redistribution restrictions.

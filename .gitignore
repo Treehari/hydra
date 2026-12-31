@@ -1,6 +1,12 @@
-# Spreadsheets and generated label outputs (reproducible via scripts/data_labelling.py)
+# Spreadsheets and generated tabular outputs (reproducible via scripts/)
 *.csv
 Data/**/labels/
+archive/Data/**/labels/
+
+# Large downloaded reference & raw sequencing matrices (re-download from GEO / NHGRI / Gene Ontology)
+Data/**/*.gz
+Data/**/*.obo
+Data/**/*.tsv
 
 # Python
 __pycache__/

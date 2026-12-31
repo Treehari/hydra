@@ -1,0 +1,10 @@
+JASPAR Database License & Usage Notification
+Timestamp: 2026-12-31T04:19:00Z
+
+Users of the jaspar-database skill should review the JASPAR terms of use
+and API documentation before using retrieved transcription factor motif data:
+- Portal: https://jaspar.elixir.no/
+- API:    https://jaspar.elixir.no/api/
+
+Always check the license of any individual motif collection or publication
+associated with retrieved profiles.
