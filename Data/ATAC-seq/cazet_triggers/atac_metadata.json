@@ -1,0 +1,47 @@
+{
+  "n_peaks_raw": 115968,
+  "n_peaks_active": 105861,
+  "n_samples": 71,
+  "n_motifs": 332,
+  "n_qsmooth_locks_stride10": 0,
+  "atac_corr_audit": {
+    "label": "ATAC_raw_top10k",
+    "within_r_mean": 0.9418412136436444,
+    "within_r_min": 0.8513631300708132,
+    "between_r_mean": 0.7894058867033712,
+    "between_r_max": 0.9582455634285046,
+    "nn_same_condition_count": 65,
+    "n_samples": 71,
+    "nn_same_condition_pct": 91.5
+  },
+  "chromvar_corr_audit": {
+    "label": "chromVAR_332_motifs",
+    "within_r_mean": 0.7816578799996458,
+    "within_r_min": -0.36329714990845813,
+    "between_r_mean": -0.018170022657505853,
+    "between_r_max": 0.9642841672922025,
+    "nn_same_condition_count": 61,
+    "n_samples": 71,
+    "nn_same_condition_pct": 85.9
+  },
+  "motif_r2_between_median": 0.7898,
+  "peak_class_counts": {
+    "STATIC_PEAK": 92518,
+    "OTHER_DYNAMIC_PEAK": 6652,
+    "GENERIC_INJURY_PEAK": 4609,
+    "HEAD_SPECIFIC_PEAK": 1331,
+    "FOOT_SPECIFIC_PEAK": 544,
+    "TRANSIENT_INJURY_THEN_HEAD_PEAK": 207
+  },
+  "peak_wnt_dependent_count": 4442,
+  "motif_class_counts": {
+    "FOOT_SPECIFIC_TF": 70,
+    "INJURY_TRIGGER_TF": 68,
+    "STATIC_TF": 48,
+    "CLOSING_INJURY_TF": 45,
+    "OTHER_DYNAMIC_TF": 41,
+    "HEAD_COMMITMENT_TF": 33,
+    "INJURY_TO_HEAD_TF": 27
+  },
+  "motif_wnt_dependent_count": 118
+}

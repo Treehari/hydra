@@ -1,0 +1,52 @@
+{
+  "method": "Ward hierarchical clustering on z-scored 30-sample log2(TPM+1) profiles",
+  "n_dynamic_clean_genes": 3103,
+  "n_annotated": 1615,
+  "n_unannotated": 1488,
+  "K_star": 7,
+  "shared_modules": [
+    "M4",
+    "M5"
+  ],
+  "exclusive_modules": [
+    "M1",
+    "M2",
+    "M3",
+    "M6",
+    "M7"
+  ],
+  "core_head_organizer_module": "M4",
+  "module_labels": {
+    "M1": "M1: Early Wound (2h)",
+    "M2": "M2: Trunk Shutdown (0\u219212h)",
+    "M3": "M3: Mid-Healing Burst (12h)",
+    "M4": "M4: Core Head Organizer",
+    "M5": "M5: Delayed Tentacle/TRG",
+    "M6": "M6: Bud-Lead BuddingZone (S1)",
+    "M7": "M7: Bud-Lead Tentacles (S8)"
+  },
+  "module_classes": {
+    "M1": "REG_ONLY",
+    "M2": "REG_ONLY",
+    "M3": "REG_ONLY",
+    "M4": "SHARED_CONVERGENT",
+    "M5": "SHARED_DELAYED_IN_REG",
+    "M6": "BUD_ONLY",
+    "M7": "BUD_ONLY"
+  },
+  "reg_reliable_steps": [
+    "Reg_RNA_0hr->Reg_RNA_2hr",
+    "Reg_RNA_6hr->Reg_RNA_12hr",
+    "Reg_RNA_12hr->Reg_RNA_24hr",
+    "Reg_RNA_24hr->Reg_RNA_48hr"
+  ],
+  "bud_reliable_steps_published": [
+    "Bud_RNA_Stage1->Bud_RNA_Stage3",
+    "Bud_RNA_Stage7->Bud_RNA_Stage8",
+    "Bud_RNA_Stage8->Bud_RNA_Stage10"
+  ],
+  "bud_reliable_steps_swap": [
+    "Bud_RNA_Stage1->Bud_RNA_Stage3",
+    "Bud_RNA_Stage8->Bud_RNA_Stage10"
+  ]
+}
