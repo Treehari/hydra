@@ -1,0 +1,13 @@
+NCBI Taxonomy License & Usage Notification
+Timestamp: 2026-12-31T21:18:00Z
+
+Users of the map-ncbi-taxonomy skill should review the NCBI Taxonomy terms,
+policies, and citation guidelines before using retrieved taxonomy data:
+- Citation guidelines: https://www.ncbi.nlm.nih.gov/Taxonomy/taxonomyhome.html/index.cgi?chapter=howcite
+- NCBI policies: https://www.ncbi.nlm.nih.gov/home/about/policies/
+- NLM web policies: https://www.nlm.nih.gov/web_policies.html
+
+NCBI Taxonomy data is in the U.S. Government Public Domain / CC0 1.0 Universal.
+Requested citation: Schoch CL et al., NCBI Taxonomy: a comprehensive update on
+curation, resources and tools. Database (Oxford). 2020;2020:baaa062.
+https://pmc.ncbi.nlm.nih.gov/articles/PMC7408187/

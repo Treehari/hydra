@@ -98,17 +98,17 @@
   },
   "pathway_wnt_dependent": {
     "Wnt_canonical": true,
-    "Wnt_other": true,
+    "Wnt_other": false,
     "AP_patterning": true,
-    "MAPK_cascade": true,
+    "MAPK_cascade": false,
     "MAPK_pos_reg": false,
-    "MAPK_neg_reg": true,
-    "Innate_immune": true,
+    "MAPK_neg_reg": false,
+    "Innate_immune": false,
     "Oxidative_stress": false,
     "Endopeptidase_inhib": false,
     "ECM_organization": false,
-    "Proteolysis": true,
-    "K_ion_transport": false,
+    "Proteolysis": false,
+    "K_ion_transport": true,
     "GPCR_signaling": false
   },
   "gene_class_counts_all_active": {
@@ -119,7 +119,36 @@
     "FOOT_SPECIFIC": 29,
     "TRANSIENT_INJURY_THEN_HEAD": 25
   },
-  "gene_wnt_dependent_count": 1223,
+  "gene_direction_by_class": {
+    "FOOT_SPECIFIC": {
+      "OPEN_UP": 23,
+      "CLOSE_DOWN": 6
+    },
+    "GENERIC_INJURY": {
+      "CLOSE_DOWN": 697,
+      "OPEN_UP": 379
+    },
+    "HEAD_SPECIFIC": {
+      "OPEN_UP": 65,
+      "CLOSE_DOWN": 14,
+      "RETAIN_OTHER_CLOSE": 1
+    },
+    "OTHER_DYNAMIC": {
+      "CLOSE_DOWN": 787,
+      "OPEN_UP": 363
+    },
+    "STATIC": {
+      "STATIC": 15717
+    },
+    "TRANSIENT_INJURY_THEN_HEAD": {
+      "OPEN_UP": 21,
+      "CLOSE_DOWN": 3,
+      "RETAIN_OTHER_CLOSE": 1
+    }
+  },
+  "gene_wnt_dependent_count": 151,
+  "gene_wnt_dep_dd_fdr_count": 1041,
+  "gene_wnt_dep_with_preshift_count": 79,
   "combat_flagged_in_cazet_counts": {
     "STATIC": 58,
     "GENERIC_INJURY": 17,

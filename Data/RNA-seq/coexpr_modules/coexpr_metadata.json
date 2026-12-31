@@ -34,6 +34,88 @@
     "M6": "BUD_ONLY",
     "M7": "BUD_ONLY"
   },
+  "contaminant_flag_counts": {
+    "CLEAN": 2934,
+    "PLANT_FUNGI": 63,
+    "TE_RETRO": 63,
+    "BACT_ARCHAEA": 36,
+    "VIRAL": 7
+  },
+  "split_half_ari": 0.2984,
+  "module_split_half_jaccard": {
+    "M1": {
+      "rep1_jaccard": 0.294,
+      "rep2_jaccard": 0.197
+    },
+    "M2": {
+      "rep1_jaccard": 0.397,
+      "rep2_jaccard": 0.549
+    },
+    "M3": {
+      "rep1_jaccard": 0.57,
+      "rep2_jaccard": 0.455
+    },
+    "M4": {
+      "rep1_jaccard": 0.145,
+      "rep2_jaccard": 0.227
+    },
+    "M5": {
+      "rep1_jaccard": 0.438,
+      "rep2_jaccard": 0.375
+    },
+    "M6": {
+      "rep1_jaccard": 0.843,
+      "rep2_jaccard": 0.839
+    },
+    "M7": {
+      "rep1_jaccard": 0.527,
+      "rep2_jaccard": 0.561
+    }
+  },
+  "residual_tissue_mix_audit": {
+    "Foot": {
+      "n_leak_free_genes": 54,
+      "adult_self_log2": 6.44,
+      "reg_0h_to_48h_range": [
+        1.56,
+        2.37
+      ],
+      "bud_s1_to_s10_range": [
+        3.1,
+        3.71
+      ],
+      "reg_0h": 1.56,
+      "bud_s1": 3.71
+    },
+    "Tentacles": {
+      "n_leak_free_genes": 452,
+      "adult_self_log2": 6.48,
+      "reg_0h_to_48h_range": [
+        2.02,
+        3.72
+      ],
+      "bud_s1_to_s10_range": [
+        2.13,
+        4.42
+      ],
+      "reg_0h": 2.02,
+      "bud_s1": 2.13
+    },
+    "Hypostome": {
+      "n_leak_free_genes": 112,
+      "adult_self_log2": 6.94,
+      "reg_0h_to_48h_range": [
+        3.16,
+        4.92
+      ],
+      "bud_s1_to_s10_range": [
+        1.56,
+        5.47
+      ],
+      "reg_0h": 3.66,
+      "bud_s1": 1.56
+    }
+  },
   "reg_reliable_steps": [
     "Reg_RNA_0hr->Reg_RNA_2hr",
     "Reg_RNA_6hr->Reg_RNA_12hr",

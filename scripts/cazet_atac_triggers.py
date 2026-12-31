@@ -67,7 +67,9 @@ CLASS_COLORS = {
     "INJURY_TRIGGER_TF": "#4c6ef5",
     "INJURY_TO_HEAD_TF": "#e67700",
     "HEAD_COMMITMENT_TF": "#c93b2b",
+    "HEAD_RETAINED_FOOT_CLOSE_TF": "#8e6c88",
     "FOOT_SPECIFIC_TF": "#1f7a8c",
+    "FOOT_RETAINED_HEAD_CLOSE_TF": "#5c7a89",
     "CLOSING_INJURY_TF": "#5c4d7d",
     "OTHER_DYNAMIC_TF": "#868e96",
     "STATIC_TF": "#dee2e6",
@@ -82,7 +84,9 @@ CLASS_SHORT = {
     "INJURY_TRIGGER_TF": "INJURY",
     "INJURY_TO_HEAD_TF": "INJ→HEAD",
     "HEAD_COMMITMENT_TF": "HEAD-COMM",
+    "HEAD_RETAINED_FOOT_CLOSE_TF": "HD-RETAIN",
     "FOOT_SPECIFIC_TF": "FOOT-SPEC",
+    "FOOT_RETAINED_HEAD_CLOSE_TF": "FT-RETAIN",
     "CLOSING_INJURY_TF": "CLOSING",
     "OTHER_DYNAMIC_TF": "OTHER",
     "STATIC_TF": "STATIC",
@@ -341,12 +345,15 @@ def main() -> None:
     s2_a = ss_a / 55.0
     s2_a_eff = np.maximum(s2_a, float(np.median(s2_a) * 0.1))
 
+    pre_shift_p = p_means["0iH"] - p_means["0H"]
     pk_data: Dict[str, np.ndarray] = {
         "peak_id": peak_meta_act.index.values,
         "chr": peak_meta_act["CHR"].values,
         "start": peak_meta_act["START"].values,
         "end": peak_meta_act["END"].values,
         "bed_score": peak_meta_act["bed_score"].values,
+        "pre_shift_0iH_minus_0H": pre_shift_p,
+        "pre_shift_flag": (np.abs(pre_shift_p) >= 0.5).astype(bool),
     }
     for t in (3, 8, 12):
         dH = p_means[f"{t}H"] - p_means["0H"]
@@ -363,9 +370,17 @@ def main() -> None:
         pk_data[f"q_dd_{t}h"] = bh_fdr(2.0 * stats.t.sf(np.abs(dd / se_dd), df=28))
     for t in (3, 8, 12):
         icrt_dH = (p_means[f"{t}iH"] - p_means["0iH"]) - (p_means[f"{t}H"] - p_means["0H"])
+        direct_H = p_means[f"{t}iH"] - p_means[f"{t}H"]
         se_ic = np.sqrt(s2_a_eff * (1.0 / cond_n[f"{t}iH"] + 1.0 / cond_n["0iH"] + 1.0 / cond_n[f"{t}H"] + 1.0 / cond_n["0H"]))
+        se_dir = np.sqrt(s2_a_eff * (1.0 / cond_n[f"{t}iH"] + 1.0 / cond_n[f"{t}H"]))
+        p_ic = 2.0 * stats.t.sf(np.abs(icrt_dH / se_ic), df=55)
+        p_dir = 2.0 * stats.t.sf(np.abs(direct_H / se_dir), df=55)
         pk_data[f"iCRT_dH_{t}h"] = icrt_dH
-        pk_data[f"p_iCRT_dH_{t}h"] = 2.0 * stats.t.sf(np.abs(icrt_dH / se_ic), df=55)
+        pk_data[f"p_iCRT_dH_{t}h"] = p_ic
+        pk_data[f"q_iCRT_dH_{t}h"] = bh_fdr(p_ic)
+        pk_data[f"direct_iCRT_H_{t}h"] = direct_H
+        pk_data[f"p_direct_iCRT_H_{t}h"] = p_dir
+        pk_data[f"q_direct_iCRT_H_{t}h"] = bh_fdr(p_dir)
 
     # Classify peaks (|log2FC| >= 0.75 & q < 0.05; |dd| >= 0.75 & q_dd < 0.05)
     co = {}
@@ -396,28 +411,69 @@ def main() -> None:
     pcls[(co[3] | co[8] | co[12]) & (~any_div)] = "GENERIC_INJURY_PEAK"
     pcls[co[3] & hdiv_any] = "TRANSIENT_INJURY_THEN_HEAD_PEAK"
 
+    not_static_p = pcls != "STATIC_PEAK"
     pwnt = np.zeros(n_p, dtype=bool)
+    pwnt_dd = np.zeros(n_p, dtype=bool)
     for t in (8, 12):
         pwnt |= (
-            (pk_data[f"p_iCRT_dH_{t}h"] < 0.05)
+            not_static_p
+            & (pk_data[f"q_direct_iCRT_H_{t}h"] < 0.05)
+            & (pk_data[f"q_dH_{t}h"] < 0.05)
+            & (np.abs(pk_data[f"dH_{t}h"]) >= 0.75)
+            & (np.sign(pk_data[f"direct_iCRT_H_{t}h"]) == -np.sign(pk_data[f"dH_{t}h"]))
+            & (np.abs(pk_data[f"direct_iCRT_H_{t}h"]) >= 0.35 * np.abs(pk_data[f"dH_{t}h"]))
+            & (np.abs(pk_data[f"direct_iCRT_H_{t}h"]) >= 0.5)
+        )
+        pwnt_dd |= (
+            not_static_p
+            & (pk_data[f"q_iCRT_dH_{t}h"] < 0.05)
+            & (pk_data[f"q_dH_{t}h"] < 0.05)
             & (np.abs(pk_data[f"dH_{t}h"]) >= 0.75)
             & (np.sign(pk_data[f"iCRT_dH_{t}h"]) == -np.sign(pk_data[f"dH_{t}h"]))
             & (np.abs(pk_data[f"iCRT_dH_{t}h"]) >= 0.35 * np.abs(pk_data[f"dH_{t}h"]))
         )
+
+    use_12_p = np.abs(pk_data["dd_12h"]) >= np.abs(pk_data["dd_8h"])
+    dom_dHp = np.where(use_12_p, pk_data["dH_12h"], pk_data["dH_8h"])
+    dom_dFp = np.where(use_12_p, pk_data["dF_12h"], pk_data["dF_8h"])
+    pdir = np.full(n_p, "STATIC", dtype=object)
+    hp_m = np.isin(pcls, ["HEAD_SPECIFIC_PEAK", "TRANSIENT_INJURY_THEN_HEAD_PEAK"])
+    fp_m = pcls == "FOOT_SPECIFIC_PEAK"
+    go_m = np.isin(pcls, ["GENERIC_INJURY_PEAK", "OTHER_DYNAMIC_PEAK"])
+    pdir[hp_m] = np.where(
+        (dom_dHp[hp_m] > 0) & (dom_dHp[hp_m] >= np.abs(np.minimum(dom_dFp[hp_m], 0.0))),
+        "OPEN_UP",
+        np.where((dom_dHp[hp_m] < 0) & (np.abs(dom_dHp[hp_m]) >= np.maximum(dom_dFp[hp_m], 0.0)), "CLOSE_DOWN", "RETAIN_OTHER_CLOSE"),
+    )
+    pdir[fp_m] = np.where(
+        (dom_dFp[fp_m] > 0) & (dom_dFp[fp_m] >= np.abs(np.minimum(dom_dHp[fp_m], 0.0))),
+        "OPEN_UP",
+        np.where((dom_dFp[fp_m] < 0) & (np.abs(dom_dFp[fp_m]) >= np.maximum(dom_dHp[fp_m], 0.0)), "CLOSE_DOWN", "RETAIN_OTHER_CLOSE"),
+    )
+    dp_stack = np.column_stack([pk_data["dH_3h"], pk_data["dH_8h"], pk_data["dH_12h"], pk_data["dF_3h"], pk_data["dF_8h"], pk_data["dF_12h"]])
+    p_max_idx = np.argmax(np.abs(dp_stack), axis=1)
+    p_max_signed = dp_stack[np.arange(n_p), p_max_idx]
+    pdir[go_m] = np.where(p_max_signed[go_m] >= 0, "OPEN_UP", "CLOSE_DOWN")
+
     pk_data["peak_class"] = pcls
+    pk_data["peak_direction"] = pdir
+    pk_data["wnt_dep_dd_fdr"] = pwnt_dd
     pk_data["wnt_dependent"] = pwnt
     pk_df = pd.DataFrame(pk_data)
-    # Save dynamic peaks + summary (save all dynamic + top 2000 static or full? Save full compact summary + dynamic CSV to keep repo lean!)
     pk_dyn_df = pk_df[pk_df["peak_class"] != "STATIC_PEAK"].copy()
     pk_dyn_df.to_csv(OUT_DIR / "atac_peak_classification.csv", index=False)
 
     pk_vc = pk_df["peak_class"].value_counts().to_dict()
-    print(f"    Peak classes across {n_p:,} active peaks (wnt_dependent={int(pwnt.sum()):,}):")
+    pk_dir_by_cls = {k: pk_df[pk_df["peak_class"] == k]["peak_direction"].value_counts().to_dict() for k in sorted(pk_vc.keys())}
+    print(f"    Peak classes across {n_p:,} active peaks (wnt_dep_direct_fdr={int(pwnt.sum()):,}, wnt_dep_dd_fdr={int(pwnt_dd.sum()):,}):")
     for k, v in pk_vc.items():
         w_n = int(pk_df[pk_df["peak_class"] == k]["wnt_dependent"].sum())
-        print(f"      {k:32s}: {v:7,d} (wnt_dep={w_n:,})")
+        print(f"      {k:32s}: {v:7,d} (wnt_dep={w_n:,}, dirs={pk_dir_by_cls[k]})")
 
-    # Scaffold cross-check against K=7 GSE127279 co-expression modules (M1-M7)
+    # Scaffold cross-check against K=7 GSE127279 co-expression modules (M1-M7) — annotated as uninformative null vs genome baseline
+    base_inj_pct = round(100.0 * float((pcls == "GENERIC_INJURY_PEAK").mean()), 2)
+    base_hd_pct = round(100.0 * float(np.isin(pcls, ["HEAD_SPECIFIC_PEAK", "TRANSIENT_INJURY_THEN_HEAD_PEAK"]).mean()), 2)
+    base_ft_pct = round(100.0 * float((pcls == "FOOT_SPECIFIC_PEAK").mean()), 2)
     coexpr_df = pd.read_csv(COEXPR_GENE_PATH)
     coexpr_df["scaffold"] = coexpr_df["gene_id"].str.split(".g").str[0]
     scaf_counts = pk_df.groupby("chr")["peak_class"].value_counts().unstack(fill_value=0)
@@ -439,6 +495,10 @@ def main() -> None:
                 "pct_generic_injury_peaks": round(100.0 * n_inj / max(n_tot, 1), 2),
                 "pct_head_or_inj2head_peaks": round(100.0 * n_hd / max(n_tot, 1), 2),
                 "pct_foot_peaks": round(100.0 * n_ft / max(n_tot, 1), 2),
+                "genome_baseline_inj_pct": base_inj_pct,
+                "genome_baseline_head_pct": base_hd_pct,
+                "genome_baseline_foot_pct": base_ft_pct,
+                "enrichment_note": "UNINFORMATIVE_SCAFFOLD_BACKGROUND_NULL",
             }
         )
     scaf_mod_df = pd.DataFrame(scaf_rows)
@@ -460,12 +520,15 @@ def main() -> None:
         ss_ma += np.sum((dev_mat[:, cond_to_idx[c]] - m_means[c][:, None]) ** 2, axis=1)
     s2_ma = np.maximum(ss_ma / 55.0, 1e-6)
 
+    pre_shift_m = m_means["0iH"] - m_means["0H"]
     m_data: Dict[str, np.ndarray] = {
         "motif_full": dv_raw.index.values,
         "motif_short": np.array([short_motif_name(x) for x in dv_raw.index]),
         "motif_r2_between": motif_r2_bw,
         "mean_0H": m_means["0H"],
         "mean_0F": m_means["0F"],
+        "pre_shift_0iH_minus_0H": pre_shift_m,
+        "pre_shift_flag": (np.abs(pre_shift_m) >= 2.0).astype(bool),
     }
     for t in (3, 8, 12):
         dH = m_means[f"{t}H"] - m_means["0H"]
@@ -483,14 +546,22 @@ def main() -> None:
     for t in (3, 8, 12):
         icrt_dH = (m_means[f"{t}iH"] - m_means["0iH"]) - (m_means[f"{t}H"] - m_means["0H"])
         icrt_dF = (m_means[f"{t}iF"] - m_means["0iF"]) - (m_means[f"{t}F"] - m_means["0F"])
+        direct_H = m_means[f"{t}iH"] - m_means[f"{t}H"]
         se_ic = np.sqrt(s2_ma * (1.0 / cond_n[f"{t}iH"] + 1.0 / cond_n["0iH"] + 1.0 / cond_n[f"{t}H"] + 1.0 / cond_n["0H"]))
         se_icf = np.sqrt(s2_ma * (1.0 / cond_n[f"{t}iF"] + 1.0 / cond_n["0iF"] + 1.0 / cond_n[f"{t}F"] + 1.0 / cond_n["0F"]))
+        se_dir = np.sqrt(s2_ma * (1.0 / cond_n[f"{t}iH"] + 1.0 / cond_n[f"{t}H"]))
+        p_ic = 2.0 * stats.t.sf(np.abs(icrt_dH / se_ic), df=55)
+        p_dir = 2.0 * stats.t.sf(np.abs(direct_H / se_dir), df=55)
         m_data[f"iCRT_dH_{t}h"] = icrt_dH
         m_data[f"iCRT_dF_{t}h"] = icrt_dF
-        m_data[f"p_iCRT_dH_{t}h"] = 2.0 * stats.t.sf(np.abs(icrt_dH / se_ic), df=55)
+        m_data[f"p_iCRT_dH_{t}h"] = p_ic
+        m_data[f"q_iCRT_dH_{t}h"] = bh_fdr(p_ic)
+        m_data[f"direct_iCRT_H_{t}h"] = direct_H
+        m_data[f"p_direct_iCRT_H_{t}h"] = p_dir
+        m_data[f"q_direct_iCRT_H_{t}h"] = bh_fdr(p_dir)
         m_data[f"p_iCRT_dF_{t}h"] = 2.0 * stats.t.sf(np.abs(icrt_dF / se_icf), df=55)
 
-    # Motif classification (effect >= 1.5 dev units, FDR < 0.05)
+    # Motif classification (effect >= 1.5 dev units, FDR < 0.05; explicit open-vs-retain split)
     co_open_3 = (m_data["dH_3h"] >= 1.5) & (m_data["dF_3h"] >= 1.5) & (m_data["q_dH_3h"] < 0.05) & (m_data["q_dF_3h"] < 0.05)
     co_open_any = co_open_3 | (
         (m_data["dH_8h"] >= 1.5) & (m_data["dF_8h"] >= 1.5) & (m_data["q_dH_8h"] < 0.05) & (m_data["q_dF_8h"] < 0.05)
@@ -510,6 +581,14 @@ def main() -> None:
     f_div_12 = (m_data["dd_12h"] <= -1.2) & (m_data["q_dd_12h"] < 0.05)
     h_div = h_div_8 | h_div_12
     f_div = f_div_8 | f_div_12
+    h_open_div = (
+        (h_div_8 & (m_data["dH_8h"] >= 1.2) & (m_data["q_dH_8h"] < 0.05))
+        | (h_div_12 & (m_data["dH_12h"] >= 1.2) & (m_data["q_dH_12h"] < 0.05))
+    )
+    f_open_div = (
+        (f_div_8 & (m_data["dF_8h"] >= 1.2) & (m_data["q_dF_8h"] < 0.05))
+        | (f_div_12 & (m_data["dF_12h"] >= 1.2) & (m_data["q_dF_12h"] < 0.05))
+    )
     any_m_sig = np.zeros(n_m, dtype=bool)
     for t in (3, 8, 12):
         any_m_sig |= (np.abs(m_data[f"dH_{t}h"]) >= 1.5) & (m_data[f"q_dH_{t}h"] < 0.05)
@@ -519,19 +598,45 @@ def main() -> None:
     mcls[any_m_sig] = "OTHER_DYNAMIC_TF"
     mcls[co_close_any & (~h_div) & (~f_div)] = "CLOSING_INJURY_TF"
     mcls[co_open_any & (~h_div) & (~f_div)] = "INJURY_TRIGGER_TF"
-    mcls[f_div] = "FOOT_SPECIFIC_TF"
-    mcls[h_div] = "HEAD_COMMITMENT_TF"
-    mcls[co_open_3 & h_div] = "INJURY_TO_HEAD_TF"
+    mcls[f_div & (~f_open_div)] = "FOOT_RETAINED_HEAD_CLOSE_TF"
+    mcls[h_div & (~h_open_div)] = "HEAD_RETAINED_FOOT_CLOSE_TF"
+    mcls[f_open_div] = "FOOT_SPECIFIC_TF"
+    mcls[h_open_div] = "HEAD_COMMITMENT_TF"
+    mcls[co_open_3 & h_open_div] = "INJURY_TO_HEAD_TF"
 
+    mdir = np.full(n_m, "STATIC", dtype=object)
+    mdir[np.isin(mcls, ["INJURY_TRIGGER_TF", "INJURY_TO_HEAD_TF", "HEAD_COMMITMENT_TF", "FOOT_SPECIFIC_TF"])] = "OPEN_UP"
+    mdir[mcls == "CLOSING_INJURY_TF"] = "CLOSE_DOWN"
+    mdir[np.isin(mcls, ["HEAD_RETAINED_FOOT_CLOSE_TF", "FOOT_RETAINED_HEAD_CLOSE_TF"])] = "RETAIN_OTHER_CLOSE"
+    oth_m = mcls == "OTHER_DYNAMIC_TF"
+    dm_stack = np.column_stack([m_data["dH_3h"], m_data["dH_8h"], m_data["dH_12h"], m_data["dF_3h"], m_data["dF_8h"], m_data["dF_12h"]])
+    m_max_signed = dm_stack[np.arange(n_m), np.argmax(np.abs(dm_stack), axis=1)]
+    mdir[oth_m] = np.where(m_max_signed[oth_m] >= 0, "OPEN_UP", "CLOSE_DOWN")
+
+    not_static_m = mcls != "STATIC_TF"
     mwnt = np.zeros(n_m, dtype=bool)
+    mwnt_dd = np.zeros(n_m, dtype=bool)
     for t in (8, 12):
         mwnt |= (
-            (m_data[f"p_iCRT_dH_{t}h"] < 0.05)
+            not_static_m
+            & (m_data[f"q_direct_iCRT_H_{t}h"] < 0.05)
+            & (m_data[f"q_dH_{t}h"] < 0.05)
+            & (np.abs(m_data[f"dH_{t}h"]) >= 1.2)
+            & (np.sign(m_data[f"direct_iCRT_H_{t}h"]) == -np.sign(m_data[f"dH_{t}h"]))
+            & (np.abs(m_data[f"direct_iCRT_H_{t}h"]) >= 0.35 * np.abs(m_data[f"dH_{t}h"]))
+            & (np.abs(m_data[f"direct_iCRT_H_{t}h"]) >= 1.0)
+        )
+        mwnt_dd |= (
+            not_static_m
+            & (m_data[f"q_iCRT_dH_{t}h"] < 0.05)
+            & (m_data[f"q_dH_{t}h"] < 0.05)
             & (np.abs(m_data[f"dH_{t}h"]) >= 1.2)
             & (np.sign(m_data[f"iCRT_dH_{t}h"]) == -np.sign(m_data[f"dH_{t}h"]))
             & (np.abs(m_data[f"iCRT_dH_{t}h"]) >= 0.35 * np.abs(m_data[f"dH_{t}h"]))
         )
     m_data["motif_class"] = mcls
+    m_data["motif_direction"] = mdir
+    m_data["wnt_dep_dd_fdr"] = mwnt_dd
     m_data["wnt_dependent"] = mwnt
 
     # Attach best matching Hydra TF gene from Cazet RNA & GSE127279 M1-M7
@@ -545,10 +650,12 @@ def main() -> None:
         tok = motif_token(mf)
         hits = pd.DataFrame()
         if len(tok) >= 3:
-            # Prefer exact GN= token match
+            # Prefer exact GN= token match (guard HMG TCF/LEF against bHLH TFE2/E2A collision)
             hits = caz_ann[caz_ann["desc_up"].str.contains(rf"GN={re.escape(tok)}(?:\b|\s|$)", regex=True)]
         if len(hits) == 0 and len(tok) >= 4:
             hits = caz_ann[caz_ann["desc_up"].str.contains(rf"\b{re.escape(tok)}\b", regex=True)]
+        if "(HMG)" in mf.upper() and len(hits) > 0:
+            hits = hits[~hits["desc_up"].str.contains(r"TFE2|BHLH|E2A", regex=True)]
         if len(hits) > 0:
             # Prefer dynamic gene in Cazet
             hits = hits.copy()
@@ -586,10 +693,15 @@ def main() -> None:
         wt = " [WNT]" if r["wnt_dependent"] else ""
         print(f"      {r['motif_short']:22s} [{CLASS_SHORT[r['motif_class']]:8s}] | dH={r['dH_3h']:+5.1f}/{r['dH_8h']:+5.1f}/{r['dH_12h']:+5.1f} | dF={r['dF_3h']:+5.1f}/{r['dF_8h']:+5.1f}/{r['dF_12h']:+5.1f} | iCRT12={r['iCRT_dH_12h']:+5.1f} | RNA={r['matched_cazet_rna_class']}{wt}")
 
-    print("\n    TOP 5 FOOT_SPECIFIC_TF (by min dd_12h):")
-    ft_tfs = motif_df[motif_df["motif_class"] == "FOOT_SPECIFIC_TF"].sort_values("dd_12h", ascending=True).head(5)
+    print("\n    TOP 5 TRUE FOOT_SPECIFIC_TF (by dF_12h descending):")
+    ft_tfs = motif_df[motif_df["motif_class"] == "FOOT_SPECIFIC_TF"].sort_values("dF_12h", ascending=False).head(5)
     for _, r in ft_tfs.iterrows():
         print(f"      {r['motif_short']:22s} | dH={r['dH_3h']:+5.1f}/{r['dH_8h']:+5.1f}/{r['dH_12h']:+5.1f} | dF={r['dF_3h']:+5.1f}/{r['dF_8h']:+5.1f}/{r['dF_12h']:+5.1f} | dd12={r['dd_12h']:+5.1f}")
+
+    print("\n    TOP 8 CLOSING_INJURY_TF (by dH_12h ascending):")
+    cl_tfs = motif_df[motif_df["motif_class"] == "CLOSING_INJURY_TF"].sort_values("dH_12h", ascending=True).head(8)
+    for _, r in cl_tfs.iterrows():
+        print(f"      {r['motif_short']:22s} | dH={r['dH_3h']:+5.1f}/{r['dH_8h']:+5.1f}/{r['dH_12h']:+5.1f} | dF={r['dF_3h']:+5.1f}/{r['dF_8h']:+5.1f}/{r['dF_12h']:+5.1f}")
 
     # 5. Build 4-Panel Publication-Grade Figure
     fig = plt.figure(figsize=(18.4, 12.0), facecolor="#ffffff")
@@ -675,11 +787,11 @@ def main() -> None:
     p_hd = pick_unique_top(sub_hd, "_k", 4, False)
 
     sub_ft = motif_df[motif_df["motif_class"] == "FOOT_SPECIFIC_TF"].copy()
-    p_ft = pick_unique_top(sub_ft, "dd_12h", 2, True)
+    p_ft = pick_unique_top(sub_ft, "dF_12h", 2, False)
 
     hm_df = pd.concat([p_inj, p_i2h, p_hd, p_ft], ignore_index=True)
-    hm_cols = ["dH_3h", "dH_8h", "dH_12h", "dF_3h", "dF_8h", "dF_12h", "dd_3h", "dd_8h", "dd_12h", "iCRT_dH_8h", "iCRT_dH_12h"]
-    hm_lbls = ["ΔH\n3h", "ΔH\n8h", "ΔH\n12h", "ΔF\n3h", "ΔF\n8h", "ΔF\n12h", "H−F\n3h", "H−F\n8h", "H−F\n12h", "iCRT\n8h", "iCRT\n12h"]
+    hm_cols = ["dH_3h", "dH_8h", "dH_12h", "dF_3h", "dF_8h", "dF_12h", "dd_3h", "dd_8h", "dd_12h", "direct_iCRT_H_8h", "direct_iCRT_H_12h"]
+    hm_lbls = ["ΔH\n3h", "ΔH\n8h", "ΔH\n12h", "ΔF\n3h", "ΔF\n8h", "ΔF\n12h", "H−F\n3h", "H−F\n8h", "H−F\n12h", "iH−H\n8h", "iH−H\n12h"]
     hm_mat = hm_df[hm_cols].values
     vmax_hm = max(8.0, float(np.percentile(np.abs(hm_mat), 96)))
     im_b = ax_b.imshow(hm_mat, aspect="auto", cmap="RdBu_r", vmin=-vmax_hm, vmax=vmax_hm)
@@ -704,7 +816,7 @@ def main() -> None:
         )
     ax_b.set_xlim(-0.5, len(hm_cols) + 2.35)
     cb = fig.colorbar(im_b, ax=ax_b, orientation="horizontal", fraction=0.055, pad=0.16, aspect=36)
-    cb.set_label("Δ chromVAR Motif Deviation (z-score units; •W = Wnt-dependent via iCRT14)", fontsize=8.0)
+    cb.set_label("Δ chromVAR Deviation (z-score; •W = direct iH−H BH FDR<0.05; 0iH has 2h pre-incubation, no DMSO control)", fontsize=7.6)
     cb.ax.tick_params(labelsize=7.5)
     ax_b.set_title("B. Top Non-Redundant Master TF Motifs Driving Injury vs. Head Opening", fontsize=11.0, fontweight="bold", loc="left", pad=8)
 
@@ -780,9 +892,13 @@ def main() -> None:
         "chromvar_corr_audit": dev_corr_stats,
         "motif_r2_between_median": round(float(np.median(motif_r2_bw)), 4),
         "peak_class_counts": {k: int(v) for k, v in pk_vc.items()},
+        "peak_direction_by_class": pk_dir_by_cls,
         "peak_wnt_dependent_count": int(pwnt.sum()),
+        "peak_wnt_dep_dd_fdr_count": int(pwnt_dd.sum()),
         "motif_class_counts": {k: int(v) for k, v in m_vc.items()},
         "motif_wnt_dependent_count": int(mwnt.sum()),
+        "motif_wnt_dep_dd_fdr_count": int(mwnt_dd.sum()),
+        "motif_wnt_dep_with_preshift_count": int((mwnt & m_data["pre_shift_flag"]).sum()),
     }
     with open(OUT_DIR / "atac_metadata.json", "w", encoding="utf-8") as f:
         json.dump(meta_out, f, indent=2)

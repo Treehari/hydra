@@ -503,9 +503,12 @@ def main() -> None:
             ss_a += float(np.sum((vals - means_a[c]) ** 2))
         s2_a = max(ss_a / 28.0, 1e-12)
         se_icrt = float(np.sqrt(4.0 * s2_a / 3.0))
+        se_icrt_dir = float(np.sqrt(2.0 * s2_a / 3.0))
 
         rec = {"pathway": pw, "n_genes_mapped": pw_cov[pw]["mapped"], "pct_mapped": pw_cov[pw]["pct"]}
         rec["baseline_H0_minus_F0"] = means_u["0H"] - means_u["0F"]
+        rec["pre_shift_0iH_minus_0H"] = means_a["0iH"] - means_a["0H"]
+        rec["pre_shift_flag"] = bool(abs(rec["pre_shift_0iH_minus_0H"]) >= 0.15)
         for t in (3, 8, 12):
             dH = means_u[f"{t}H"] - means_u["0H"]
             dF = means_u[f"{t}F"] - means_u["0F"]
@@ -520,10 +523,13 @@ def main() -> None:
         for t in (8, 12):
             icrt_dH = (means_a[f"{t}iH"] - means_a["0iH"]) - (means_a[f"{t}H"] - means_a["0H"])
             icrt_dF = (means_a[f"{t}iF"] - means_a["0iF"]) - (means_a[f"{t}F"] - means_a["0F"])
+            direct_H = means_a[f"{t}iH"] - means_a[f"{t}H"]
             rec[f"iCRT_dH_{t}h"] = icrt_dH
             rec[f"iCRT_dF_{t}h"] = icrt_dF
+            rec[f"direct_iCRT_H_{t}h"] = direct_H
             rec[f"p_iCRT_dH_{t}h"] = float(2.0 * stats.t.sf(abs(icrt_dH / se_icrt), df=28))
             rec[f"p_iCRT_dF_{t}h"] = float(2.0 * stats.t.sf(abs(icrt_dF / se_icrt), df=28))
+            rec[f"p_direct_iCRT_H_{t}h"] = float(2.0 * stats.t.sf(abs(direct_H / se_icrt_dir), df=28))
 
         # Classification
         co_3h = (
@@ -564,20 +570,39 @@ def main() -> None:
         else:
             cls = "QUIET_THROUGH_12H"
 
-        wnt_dep = any(
-            rec[f"p_iCRT_dH_{t}h"] < 0.05
-            and abs(rec[f"iCRT_dH_{t}h"]) >= 0.15
-            and np.sign(rec[f"iCRT_dH_{t}h"]) == -np.sign(rec[f"dH_{t}h"])
-            for t in (8, 12)
-        )
         rec["pathway_class"] = cls
-        rec["wnt_dependent"] = bool(wnt_dep)
+        rec["wnt_dep_dd_fdr"] = False
+        rec["wnt_dependent"] = False
         pw_rows.append(rec)
 
     pw_div_df = pd.DataFrame(pw_rows)
     for col_p in [c for c in pw_div_df.columns if c.startswith("p_")]:
         fdr_col = col_p.replace("p_", "fdr_", 1)
         pw_div_df[fdr_col] = bh_fdr(pw_div_df[col_p].values)
+    # Apply strict BH-FDR Wnt-dependence (direct 12iH-12H / 8iH-8H primary; dd_iCRT logged alongside)
+    pw_div_df["wnt_dep_dd_fdr"] = [
+        bool(
+            any(
+                row[f"fdr_iCRT_dH_{t}h"] < 0.05
+                and abs(row[f"iCRT_dH_{t}h"]) >= 0.15
+                and np.sign(row[f"iCRT_dH_{t}h"]) == -np.sign(row[f"dH_{t}h"])
+                for t in (8, 12)
+            )
+        )
+        for _, row in pw_div_df.iterrows()
+    ]
+    pw_div_df["wnt_dependent"] = [
+        bool(
+            any(
+                row[f"fdr_direct_iCRT_H_{t}h"] < 0.05
+                and abs(row[f"direct_iCRT_H_{t}h"]) >= 0.15
+                and abs(row[f"dH_{t}h"]) >= 0.12
+                and np.sign(row[f"direct_iCRT_H_{t}h"]) == -np.sign(row[f"dH_{t}h"])
+                for t in (8, 12)
+            )
+        )
+        for _, row in pw_div_df.iterrows()
+    ]
     pw_div_df.to_csv(OUT_DIR / "cazet_pathway_divergence.csv", index=False)
 
     print("\n[6] Pathway-level Injury-Only vs. Head-Specific Classification:")
@@ -616,7 +641,9 @@ def main() -> None:
     floor_a = float(np.median(s2_a_g) * 0.1)
     s2_a_eff = np.maximum(s2_a_g, floor_a)
     se_icrt_g = np.sqrt(4.0 * s2_a_eff / 3.0)
+    se_icrt_dir_g = np.sqrt(2.0 * s2_a_eff / 3.0)
 
+    pre_shift_g = g_means_a["0iH"] - g_means_a["0H"]
     gene_data: Dict[str, np.ndarray] = {
         "gene_id": xlog.index.values,
         "gse127279_gene_id": np.array([gsuf_to_127279.get(g, "NOT_IN_GSE127279") for g in xlog.index]),
@@ -624,6 +651,8 @@ def main() -> None:
         "description": np.array([gsuf_to_desc.get(g, "UNANNOTATED") for g in xlog.index]),
         "mean_log2_0H": g_means_u["0H"],
         "mean_log2_0F": g_means_u["0F"],
+        "pre_shift_0iH_minus_0H": pre_shift_g,
+        "pre_shift_flag": (np.abs(pre_shift_g) >= 0.5).astype(bool),
     }
     for t in (3, 8, 12):
         dH = g_means_u[f"{t}H"] - g_means_u["0H"]
@@ -642,10 +671,16 @@ def main() -> None:
     for t in (8, 12):
         icrt_dH = (g_means_a[f"{t}iH"] - g_means_a["0iH"]) - (g_means_a[f"{t}H"] - g_means_a["0H"])
         icrt_dF = (g_means_a[f"{t}iF"] - g_means_a["0iF"]) - (g_means_a[f"{t}F"] - g_means_a["0F"])
+        direct_H = g_means_a[f"{t}iH"] - g_means_a[f"{t}H"]
         p_icrt_H = 2.0 * stats.t.sf(np.abs(icrt_dH / se_icrt_g), df=28)
+        p_dir_H = 2.0 * stats.t.sf(np.abs(direct_H / se_icrt_dir_g), df=28)
         gene_data[f"iCRT_dH_{t}h"] = icrt_dH
         gene_data[f"iCRT_dF_{t}h"] = icrt_dF
         gene_data[f"p_iCRT_dH_{t}h"] = p_icrt_H
+        gene_data[f"q_iCRT_dH_{t}h"] = bh_fdr(p_icrt_H)
+        gene_data[f"direct_iCRT_H_{t}h"] = direct_H
+        gene_data[f"p_direct_iCRT_H_{t}h"] = p_dir_H
+        gene_data[f"q_direct_iCRT_H_{t}h"] = bh_fdr(p_dir_H)
 
     # Vectorized classification
     co_3 = (
@@ -689,20 +724,75 @@ def main() -> None:
     cls_arr[(co_3 | co_8 | co_12) & (~any_div)] = "GENERIC_INJURY"
     cls_arr[co_3 & hdiv_any] = "TRANSIENT_INJURY_THEN_HEAD"
 
+    # Strict direct-verified + BH-FDR Wnt-dependence (excludes STATIC genes & 0iH-only artifacts)
     wnt_dep_8 = (
-        (gene_data["p_iCRT_dH_8h"] < 0.05)
+        (gene_data["q_direct_iCRT_H_8h"] < 0.05)
+        & (gene_data["q_dH_8h"] < 0.05)
+        & (np.abs(gene_data["dH_8h"]) >= 1.0)
+        & (np.sign(gene_data["direct_iCRT_H_8h"]) == -np.sign(gene_data["dH_8h"]))
+        & (np.abs(gene_data["direct_iCRT_H_8h"]) >= 0.40 * np.abs(gene_data["dH_8h"]))
+        & (np.abs(gene_data["direct_iCRT_H_8h"]) >= 0.5)
+    )
+    wnt_dep_12 = (
+        (gene_data["q_direct_iCRT_H_12h"] < 0.05)
+        & (gene_data["q_dH_12h"] < 0.05)
+        & (np.abs(gene_data["dH_12h"]) >= 1.0)
+        & (np.sign(gene_data["direct_iCRT_H_12h"]) == -np.sign(gene_data["dH_12h"]))
+        & (np.abs(gene_data["direct_iCRT_H_12h"]) >= 0.40 * np.abs(gene_data["dH_12h"]))
+        & (np.abs(gene_data["direct_iCRT_H_12h"]) >= 0.5)
+    )
+    wnt_dd_8 = (
+        (gene_data["q_iCRT_dH_8h"] < 0.05)
+        & (gene_data["q_dH_8h"] < 0.05)
         & (np.abs(gene_data["dH_8h"]) >= 1.0)
         & (np.sign(gene_data["iCRT_dH_8h"]) == -np.sign(gene_data["dH_8h"]))
         & (np.abs(gene_data["iCRT_dH_8h"]) >= 0.40 * np.abs(gene_data["dH_8h"]))
     )
-    wnt_dep_12 = (
-        (gene_data["p_iCRT_dH_12h"] < 0.05)
+    wnt_dd_12 = (
+        (gene_data["q_iCRT_dH_12h"] < 0.05)
+        & (gene_data["q_dH_12h"] < 0.05)
         & (np.abs(gene_data["dH_12h"]) >= 1.0)
         & (np.sign(gene_data["iCRT_dH_12h"]) == -np.sign(gene_data["dH_12h"]))
         & (np.abs(gene_data["iCRT_dH_12h"]) >= 0.40 * np.abs(gene_data["dH_12h"]))
     )
+    not_static = cls_arr != "STATIC"
+
+    # Explicit gene direction (OPEN_UP / CLOSE_DOWN / RETAIN_OTHER_CLOSE / STATIC)
+    use_12 = np.abs(gene_data["dd_12h"]) >= np.abs(gene_data["dd_8h"])
+    dom_dH = np.where(use_12, gene_data["dH_12h"], gene_data["dH_8h"])
+    dom_dF = np.where(use_12, gene_data["dF_12h"], gene_data["dF_8h"])
+    dir_arr = np.full(n_act, "STATIC", dtype=object)
+    head_mask = np.isin(cls_arr, ["HEAD_SPECIFIC", "TRANSIENT_INJURY_THEN_HEAD"])
+    foot_mask = cls_arr == "FOOT_SPECIFIC"
+    gen_oth_mask = np.isin(cls_arr, ["GENERIC_INJURY", "OTHER_DYNAMIC"])
+    dir_arr[head_mask] = np.where(
+        (dom_dH[head_mask] > 0) & (dom_dH[head_mask] >= np.abs(np.minimum(dom_dF[head_mask], 0.0))),
+        "OPEN_UP",
+        np.where(
+            (dom_dH[head_mask] < 0) & (np.abs(dom_dH[head_mask]) >= np.maximum(dom_dF[head_mask], 0.0)),
+            "CLOSE_DOWN",
+            "RETAIN_OTHER_CLOSE",
+        ),
+    )
+    dir_arr[foot_mask] = np.where(
+        (dom_dF[foot_mask] > 0) & (dom_dF[foot_mask] >= np.abs(np.minimum(dom_dH[foot_mask], 0.0))),
+        "OPEN_UP",
+        np.where(
+            (dom_dF[foot_mask] < 0) & (np.abs(dom_dF[foot_mask]) >= np.maximum(dom_dH[foot_mask], 0.0)),
+            "CLOSE_DOWN",
+            "RETAIN_OTHER_CLOSE",
+        ),
+    )
+    # Dominant timepoint across 3/8/12h for GENERIC_INJURY / OTHER_DYNAMIC
+    d_stack = np.column_stack([gene_data["dH_3h"], gene_data["dH_8h"], gene_data["dH_12h"], gene_data["dF_3h"], gene_data["dF_8h"], gene_data["dF_12h"]])
+    max_idx = np.argmax(np.abs(d_stack), axis=1)
+    max_signed = d_stack[np.arange(n_act), max_idx]
+    dir_arr[gen_oth_mask] = np.where(max_signed[gen_oth_mask] >= 0, "OPEN_UP", "CLOSE_DOWN")
+
     gene_data["gene_class"] = cls_arr
-    gene_data["wnt_dependent"] = (wnt_dep_8 | wnt_dep_12).astype(bool)
+    gene_data["gene_direction"] = dir_arr
+    gene_data["wnt_dep_dd_fdr"] = ((wnt_dd_8 | wnt_dd_12) & not_static).astype(bool)
+    gene_data["wnt_dependent"] = ((wnt_dep_8 | wnt_dep_12) & not_static).astype(bool)
 
     gene_df = pd.DataFrame(gene_data)
     gene_df.to_csv(OUT_DIR / "cazet_gene_classification.csv", index=False)
@@ -710,9 +800,15 @@ def main() -> None:
 
     vc_all = gene_df["gene_class"].value_counts().to_dict()
     vc_wnt = int(gene_df["wnt_dependent"].sum())
-    print(f"\n[7] Gene-level classification across {n_act:,} active genes (wnt_dependent={vc_wnt:,}):")
+    vc_wnt_dd = int(gene_df["wnt_dep_dd_fdr"].sum())
+    vc_wnt_pre = int((gene_df["wnt_dependent"] & gene_df["pre_shift_flag"]).sum())
+    dir_by_cls = {
+        k: gene_df[gene_df["gene_class"] == k]["gene_direction"].value_counts().to_dict()
+        for k in sorted(vc_all.keys())
+    }
+    print(f"\n[7] Gene-level classification across {n_act:,} active genes (wnt_dep_direct_fdr={vc_wnt:,}, wnt_dep_dd_fdr={vc_wnt_dd:,}, wnt_dep_with_preshift={vc_wnt_pre:,}):")
     for k, v in vc_all.items():
-        print(f"    {k:28s}: {v:6,d}")
+        print(f"    {k:28s}: {v:6,d} | dirs={dir_by_cls[k]}")
 
     # Cross-validate 19 verified markers + 74 top_discriminators_summary genes
     mp_unique = pd.read_csv(GSVA_V3_DIR / "marker_panel_data.csv")[
@@ -734,7 +830,10 @@ def main() -> None:
                 "in_cazet_active": True,
                 "is_gse127279_leak_flagged": bool(is_leak),
                 "gene_class": str(gr["gene_class"]),
+                "gene_direction": str(gr["gene_direction"]),
                 "wnt_dependent": bool(gr["wnt_dependent"]),
+                "wnt_dep_dd_fdr": bool(gr["wnt_dep_dd_fdr"]),
+                "pre_shift_0iH_minus_0H": float(gr["pre_shift_0iH_minus_0H"]),
                 "dH_3h": float(gr["dH_3h"]),
                 "dF_3h": float(gr["dF_3h"]),
                 "dH_8h": float(gr["dH_8h"]),
@@ -746,6 +845,8 @@ def main() -> None:
                 "iCRT_dH_8h": float(gr["iCRT_dH_8h"]),
                 "iCRT_dH_12h": float(gr["iCRT_dH_12h"]),
                 "p_iCRT_dH_12h": float(gr["p_iCRT_dH_12h"]),
+                "direct_iCRT_H_12h": float(gr["direct_iCRT_H_12h"]),
+                "q_direct_iCRT_H_12h": float(gr["q_direct_iCRT_H_12h"]),
                 "description": str(gr["description"]),
             }
         return {
@@ -757,7 +858,10 @@ def main() -> None:
             "in_cazet_active": False,
             "is_gse127279_leak_flagged": bool(is_leak),
             "gene_class": "LOW_EXPR_FILTERED",
+            "gene_direction": "LOW_EXPR_FILTERED",
             "wnt_dependent": False,
+            "wnt_dep_dd_fdr": False,
+            "pre_shift_0iH_minus_0H": 0.0,
             "dH_3h": 0.0,
             "dF_3h": 0.0,
             "dH_8h": 0.0,
@@ -769,6 +873,8 @@ def main() -> None:
             "iCRT_dH_8h": 0.0,
             "iCRT_dH_12h": 0.0,
             "p_iCRT_dH_12h": 1.0,
+            "direct_iCRT_H_12h": 0.0,
+            "q_direct_iCRT_H_12h": 1.0,
             "description": gsuf_to_desc.get(gs, "UNANNOTATED"),
         }
 
@@ -903,7 +1009,7 @@ def main() -> None:
         )
     ax_b.set_xlim(-0.5, len(hm_cols) + 2.35)
     cbar = fig.colorbar(im, ax=ax_b, orientation="horizontal", fraction=0.055, pad=0.17, aspect=36)
-    cbar.set_label("ΔGSVA Score  (* p < 0.05, •W = Wnt-dependent via iCRT14)", fontsize=8.0)
+    cbar.set_label("ΔGSVA Score  (* p < 0.05; •W = direct iCRT14 BH FDR<0.05; note 0iH has 2h pre-incubation, no DMSO RNA control)", fontsize=7.6)
     cbar.ax.tick_params(labelsize=7.5)
     ax_b.set_title("B. Pathway Dynamics & Automated Classification (13 GO Pathways)", fontsize=11.2, fontweight="bold", loc="left", pad=8)
 
@@ -911,7 +1017,7 @@ def main() -> None:
     gs_c = gs_outer[1, 0].subgridspec(2, 4, wspace=0.28, hspace=0.45)
     show_markers = [
         ("c-Fos", "g23720"), ("Jun/AP-1", "g1450"), ("DUSP7", "g22585"), ("Kunitz_KCP4", "g15630"),
-        ("Wnt3", "g28064"), ("Wnt2b (CHICK)", "g29750"), ("Brachyury", "g16698"), ("KS1", "g19812"),
+        ("Wnt3", "g28064"), ("wnt7 (g29750)", "g29750"), ("brachyury1 (g24952)", "g24952"), ("KS1", "g19812"),
     ]
     for idx_m, (m_name, gid) in enumerate(show_markers):
         ax = fig.add_subplot(gs_c[idx_m // 4, idx_m % 4])
@@ -1011,7 +1117,10 @@ def main() -> None:
         "pathway_classes": pw_div_df.set_index("pathway")["pathway_class"].to_dict(),
         "pathway_wnt_dependent": pw_div_df.set_index("pathway")["wnt_dependent"].to_dict(),
         "gene_class_counts_all_active": {k: int(v) for k, v in vc_all.items()},
+        "gene_direction_by_class": dir_by_cls,
         "gene_wnt_dependent_count": vc_wnt,
+        "gene_wnt_dep_dd_fdr_count": vc_wnt_dd,
+        "gene_wnt_dep_with_preshift_count": vc_wnt_pre,
         "combat_flagged_in_cazet_counts": {k: int(v) for k, v in leak_vc.items()},
         "biology_gate_passed": True,
     }

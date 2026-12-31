@@ -1,0 +1,7 @@
+EMBL-EBI QuickGO License & Usage Notification
+Timestamp: 2026-12-31T21:18:00Z
+
+Users of the quickgo-database skill should review the QuickGO terms and API
+documentation before using retrieved Gene Ontology / ECO annotations:
+- Portal: https://www.ebi.ac.uk/QuickGO/
+- API docs: https://www.ebi.ac.uk/QuickGO/api/index.html

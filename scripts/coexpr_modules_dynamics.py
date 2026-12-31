@@ -9,10 +9,10 @@ Hydra-specific genes dropped by GO-pathway analyses).
 Replaces sparse unregularized NMF (which mathematically splits shared genes into
 additive arm-only basis spikes) with signed co-expression eigengenes (K* = 7)
 that cleanly recover:
-  - REG_ONLY modules (M1 Early Wound, M2 Trunk Shutdown, M3 12h Healing Switch)
-  - SHARED_CONVERGENT (M4 Core Head Organizer: Wnt3, Brachyury, Wnt1_a, Wnt2b)
-  - SHARED_DELAYED_IN_REG (M5 Head/Tentacle Wave, M6 Delayed Tentacle/TRG)
-  - BUD_ONLY (M7 BuddingZone/Foot S1)
+  - REG_ONLY modules (M1 Early Wound 2h, M2 Trunk Shutdown 0->12h, M3 Mid-Healing Burst 12h)
+  - SHARED_CONVERGENT (M4 Core Head Organizer: Wnt3, wnt7, wnt9/10c, Wls, brachyury1, prdl-a, SOX2)
+  - SHARED_DELAYED_IN_REG (M5 Delayed Tentacle/TRG)
+  - BUD_ONLY modules (M6 Bud-Lead BuddingZone S1, M7 Bud-Lead Tentacles S8)
 
 Writes all outputs to Data/RNA-seq/coexpr_modules/.
 Does NOT modify raw data, scripts/gsva_dynamics.py, gsva_v3/, or cazet_validation/.
@@ -35,7 +35,7 @@ import pandas as pd
 from scipy import stats
 from scipy.cluster.hierarchy import fcluster, linkage
 from sklearn.covariance import LedoitWolf
-from sklearn.metrics import calinski_harabasz_score, silhouette_score
+from sklearn.metrics import adjusted_rand_score, calinski_harabasz_score, silhouette_score
 
 # Reuse verified helpers from gsva_dynamics.py
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -97,6 +97,38 @@ CLASS_SHORT = {
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+CONTAM_TE_RE = re.compile(
+    r"transpos|retrotranspos|reverse transcriptase|gag-pol|RTJK|LINE-1|pol polyprotein|integrase|mariner|piggyBac|Tc1|hAT|Helitron|Gypsy|Copia|Jockey",
+    re.I,
+)
+CONTAM_BACT_RE = re.compile(
+    r"OS=(?:Bacillus|Escherichia|Pseudomonas|Streptomyces|Bdellovibrio|Acinetobacter|Vibrio|Salmonella|Burkholderia|Mycobacterium|Clostridium|Staphylococcus|Klebsiella|Flavobacterium|Sphingomonas|Rhizobium|Agrobacterium|Bradyrhizobium|Synechocystis|Nostoc|Anabaena|Chlamydia|Rickettsia|Mycoplasma|Helicobacter|Campylobacter|Legionella|Listeria|Aeromonas|Shewanella|Ralstonia|Xanthomonas|Corynebacterium|Lactobacillus|Enterococcus|Bacteroides|Prevotella|Fusobacterium|Treponema|Borrelia|Leptospira|Methylobacterium|Wolbachia|Thermus|Deinococcus|Aquifex|Thermotoga|Sulfolobus|Methano|Halo|Pyrococcus|Archaeoglobus|Thermococcus)|_(?:BDEBA|STRAT|VIBCH|ECOL6|MYCTU|RICFE|RHIML|METTH)\b",
+    re.I,
+)
+CONTAM_PF_RE = re.compile(
+    r"OS=(?:Arabidopsis|Oryza|Zea |Triticum|Nicotiana|Solanum|Glycine|Medicago|Populus|Vitis|Saccharomyces|Schizosaccharomyces|Aspergillus|Neurospora|Candida|Ustilago|Fusarium|Magnaporthe|Puccinia|Phytophthora|Chlamydomonas|Physcomitrium|Selaginella|Brassica|Pinus|Picea|Dictyostelium)|_DICDI\b",
+    re.I,
+)
+CONTAM_VIR_RE = re.compile(
+    r"OS=.*(?:virus|phage)|retrovirus|HERV|HIV-|capsid protein",
+    re.I,
+)
+
+
+def classify_contaminant_flag(desc: str) -> str:
+    if not isinstance(desc, str) or not desc.strip() or desc.strip().upper() == "UNANNOTATED":
+        return "CLEAN"
+    if CONTAM_TE_RE.search(desc):
+        return "TE_RETRO"
+    if CONTAM_BACT_RE.search(desc):
+        return "BACT_ARCHAEA"
+    if CONTAM_PF_RE.search(desc):
+        return "PLANT_FUNGI"
+    if CONTAM_VIR_RE.search(desc):
+        return "VIRAL"
+    return "CLEAN"
+
+
 def extract_gsuf(gene_id: str) -> str:
     m = re.search(r"(g\d+)$", str(gene_id))
     return m.group(1) if m else ""
@@ -430,6 +462,7 @@ def main() -> None:
             c_wnt = False
         ad_vals = ad_means_gene.loc[gid]
         top_t = ADULT_TISSUES[int(np.argmax(ad_vals.values))]
+        desc_str = gene_desc_map.get(gid, "UNANNOTATED")
         ga_rows.append(
             {
                 "gene_id": gid,
@@ -437,7 +470,8 @@ def main() -> None:
                 "module_label": mod_labels[gene_to_mod[gid]],
                 "kME": gene_to_kme[gid],
                 "is_annotated": bool(gid in annot_set),
-                "description": gene_desc_map.get(gid, "UNANNOTATED"),
+                "contaminant_flag": classify_contaminant_flag(desc_str),
+                "description": desc_str,
                 "top_adult_tissue": top_t,
                 "cazet_gene_class": c_cls,
                 "cazet_wnt_dependent": c_wnt,
@@ -459,9 +493,11 @@ def main() -> None:
         sub_g = ga_df[ga_df["module"] == mn].sort_values("kME", ascending=False)
         n_g = len(sub_g)
         pct_unann = float(100.0 * (~sub_g["is_annotated"]).mean())
+        n_contam = int((sub_g["contaminant_flag"] != "CLEAN").sum())
+        clean_ann = sub_g[sub_g["is_annotated"] & (sub_g["contaminant_flag"] == "CLEAN")]
         top5_ann = [
             f"{gr['gene_id']}({str(gr['description']).split(' OS=')[0][:26]})"
-            for _, gr in sub_g[sub_g["is_annotated"]].head(5).iterrows()
+            for _, gr in clean_ann.head(5).iterrows()
         ]
         top_ad_t = max(ADULT_TISSUES, key=lambda t: d["ad_scores"][t])
         top_ad_v = d["ad_scores"][top_ad_t]
@@ -528,6 +564,7 @@ def main() -> None:
                 "top_adult_zscore": top_ad_v,
                 **{f"adult_{t}": d["ad_scores"][t] for t in ADULT_TISSUES},
                 "pct_unannot": round(pct_unann, 1),
+                "n_flagged_contaminants": n_contam,
                 "n_mapped_cazet": int(n_caz),
                 "pct_cazet_generic_injury": round(pct_inj, 1),
                 "pct_cazet_head_or_inj2head": round(pct_head, 1),
@@ -550,25 +587,81 @@ def main() -> None:
     sum_df = pd.DataFrame(sum_rows)
     sum_df.to_csv(OUT_DIR / "coexpr_module_summary.csv", index=False)
 
-    # Verify key known markers
+    # Verify key known markers (Cazet 2021 verified Hydra names alongside Blast2GO IDs)
     marker_check = [
         ("c-Fos", "Sc4wPfr_677.g23720"),
         ("Jun/AP-1", "Sc4wPfr_119.1.g1450"),
         ("DUSP7", "Sc4wPfr_126.1.g22585"),
         ("Wnt3", "Sc4wPfr_399.g28064"),
-        ("Brachyury", "Sc4wPfr_489.2.g16698"),
-        ("Wnt1_a", "Sc4wPfr_68.g2322"),
-        ("Wnt2b_CHICK", "Sc4wPfr_1214.g29750"),
+        ("wnt7(g29750)", "Sc4wPfr_1214.g29750"),
+        ("wnt9/10c(g33373)", "Sc4wPfr_1594.g33373"),
+        ("wnt5a(g28262)", "Sc4wPfr_888.g28262"),
+        ("Wls(g18842)", "Sc4wPfr_308.g18842"),
+        ("brachyury1(g24952)", "Sc4wPfr_489.2.g24952"),
+        ("brachyury_par(g16698)", "Sc4wPfr_489.2.g16698"),
+        ("prdl-a(g15226)", "Sc4wPfr_1357.1.g15226"),
+        ("ARX_late(g3222)", "Sc4wPfr_1357.1.g3222"),
+        ("SOX2(g12567)", "Sc4wPfr_125.g12567"),
+        ("VENT1(g30386)", "Sc4wPfr_346.g30386"),
+        ("ZIC4(g16165)", "Sc4wPfr_446.g16165"),
+        ("GREM2(g14229)", "Sc4wPfr_297.g14229"),
+        ("PAX6(g31399)", "Sc4wPfr_691.g31399"),
         ("OTX1B", "Sc4wPfr_224.1.g33440"),
         ("TRG#1(g7130)", "Sc4wPfr_356.g7130"),
     ]
     print("\n    Key marker module assignments:")
     ga_idx = ga_df.set_index("gene_id")
+    ga_short_idx = ga_df.assign(_gs=ga_df["gene_id"].map(extract_gsuf)).set_index("_gs")
     for nm, gid in marker_check:
+        gs = extract_gsuf(gid)
         if gid in ga_idx.index:
-            print(f"      {nm:14s} -> {ga_idx.loc[gid, 'module_label']} (kME={ga_idx.loc[gid, 'kME']:+.3f})")
+            print(f"      {nm:22s} -> {ga_idx.loc[gid, 'module_label']} (kME={ga_idx.loc[gid, 'kME']:+.3f})")
+        elif gs in ga_short_idx.index:
+            row_s = ga_short_idx.loc[gs]
+            if isinstance(row_s, pd.DataFrame):
+                row_s = row_s.iloc[0]
+            print(f"      {nm:22s} -> {row_s['module_label']} (kME={row_s['kME']:+.3f}, {row_s['gene_id']})")
         else:
-            print(f"      {nm:14s} -> NOT_IN_3103 (leak-flagged or span<1.5/R2<0.65)")
+            print(f"      {nm:22s} -> NOT_IN_3103 (leak-flagged or span<1.5/R2<0.65)")
+
+    # 3b. Disjoint split-half (rep1 vs rep2) K=7 clustering stability audit
+    rep1_idx = [i for i, c in enumerate(tc_cols) if c.endswith("_rep1")]
+    rep2_idx = [i for i, c in enumerate(tc_cols) if c.endswith("_rep2")]
+    l1 = fcluster(linkage(Xz[:, rep1_idx], method="ward", metric="euclidean"), t=K_STAR, criterion="maxclust")
+    l2 = fcluster(linkage(Xz[:, rep2_idx], method="ward", metric="euclidean"), t=K_STAR, criterion="maxclust")
+    split_half_ari = float(adjusted_rand_score(l1, l2))
+    mod_jacc = {}
+    for mi, d in enumerate(raw_info):
+        mn = d["module"]
+        full_set = set(np.where(np.array([gene_to_mod[g] for g in sel_genes]) == mn)[0])
+        j1 = max(len(full_set & set(np.where(l1 == k)[0])) / max(len(full_set | set(np.where(l1 == k)[0])), 1) for k in range(1, K_STAR + 1))
+        j2 = max(len(full_set & set(np.where(l2 == k)[0])) / max(len(full_set | set(np.where(l2 == k)[0])), 1) for k in range(1, K_STAR + 1))
+        mod_jacc[mn] = {"rep1_jaccard": round(float(j1), 3), "rep2_jaccard": round(float(j2), 3)}
+    print(f"\n[3b] Split-half Ward K={K_STAR} stability: ARI={split_half_ari:.3f} | per-module Jaccard={mod_jacc}")
+
+    # 3c. Residual leak-free adult-tissue-mix audit (Foot / Tentacles / Hypostome >20 TPM & >4x other adult tissues)
+    ad_t_means = pd.DataFrame(
+        {t: tpm.loc[clean_genes, [f"{t}_rep1", f"{t}_rep2"]].mean(axis=1) for t in ADULT_TISSUES},
+        index=clean_genes,
+    )
+    residual_tissue_audit = {}
+    for t_nm in ("Foot", "Tentacles", "Hypostome"):
+        others = [x for x in ADULT_TISSUES if x != t_nm]
+        spec_mask = (ad_t_means[t_nm] > 20.0) & (ad_t_means[t_nm] > 4.0 * ad_t_means[others].max(axis=1))
+        spec_gs = ad_t_means.index[spec_mask].tolist()
+        if spec_gs:
+            reg_vals = [float(xlog.loc[spec_gs, [f"{c}_rep1", f"{c}_rep2"]].values.mean()) for c, _ in REG_STAGES]
+            bud_vals = [float(xlog.loc[spec_gs, [f"{c}_rep1", f"{c}_rep2"]].values.mean()) for c, _ in BUD_STAGES]
+            ad_self = float(xlog.loc[spec_gs, [f"{t_nm}_rep1", f"{t_nm}_rep2"]].values.mean())
+            residual_tissue_audit[t_nm] = {
+                "n_leak_free_genes": len(spec_gs),
+                "adult_self_log2": round(ad_self, 2),
+                "reg_0h_to_48h_range": [round(min(reg_vals), 2), round(max(reg_vals), 2)],
+                "bud_s1_to_s10_range": [round(min(bud_vals), 2), round(max(bud_vals), 2)],
+                "reg_0h": round(reg_vals[0], 2),
+                "bud_s1": round(bud_vals[0], 2),
+            }
+    print(f"    Residual leak-free tissue mix audit: {residual_tissue_audit}")
 
     # 4. Convergence vs. Divergence Dynamics in 7-module space
     res_list = [
@@ -879,6 +972,10 @@ def main() -> None:
         "core_head_organizer_module": m4_col[0] if m4_col else "NONE",
         "module_labels": mod_labels,
         "module_classes": sum_df.set_index("module")["dyn_class"].to_dict(),
+        "contaminant_flag_counts": ga_df["contaminant_flag"].value_counts().to_dict(),
+        "split_half_ari": round(split_half_ari, 4),
+        "module_split_half_jaccard": mod_jacc,
+        "residual_tissue_mix_audit": residual_tissue_audit,
         "reg_reliable_steps": [f"{r['prev_condition']}->{r['condition']}" for _, r in dyn_reg[dyn_reg["reliable_step"]].iterrows()],
         "bud_reliable_steps_published": [f"{r['prev_condition']}->{r['condition']}" for _, r in dyn_bud[dyn_bud["reliable_step"]].iterrows()],
         "bud_reliable_steps_swap": [f"{r['prev_condition']}->{r['condition']}" for _, r in dyn_bud_sw[dyn_bud_sw["reliable_step"]].iterrows()],

@@ -33,15 +33,47 @@
     "FOOT_SPECIFIC_PEAK": 544,
     "TRANSIENT_INJURY_THEN_HEAD_PEAK": 207
   },
-  "peak_wnt_dependent_count": 4442,
+  "peak_direction_by_class": {
+    "FOOT_SPECIFIC_PEAK": {
+      "CLOSE_DOWN": 483,
+      "OPEN_UP": 61
+    },
+    "GENERIC_INJURY_PEAK": {
+      "CLOSE_DOWN": 2550,
+      "OPEN_UP": 2059
+    },
+    "HEAD_SPECIFIC_PEAK": {
+      "OPEN_UP": 1041,
+      "CLOSE_DOWN": 273,
+      "RETAIN_OTHER_CLOSE": 17
+    },
+    "OTHER_DYNAMIC_PEAK": {
+      "CLOSE_DOWN": 3446,
+      "OPEN_UP": 3206
+    },
+    "STATIC_PEAK": {
+      "STATIC": 92518
+    },
+    "TRANSIENT_INJURY_THEN_HEAD_PEAK": {
+      "OPEN_UP": 146,
+      "CLOSE_DOWN": 57,
+      "RETAIN_OTHER_CLOSE": 4
+    }
+  },
+  "peak_wnt_dependent_count": 1163,
+  "peak_wnt_dep_dd_fdr_count": 2916,
   "motif_class_counts": {
-    "FOOT_SPECIFIC_TF": 70,
     "INJURY_TRIGGER_TF": 68,
+    "FOOT_RETAINED_HEAD_CLOSE_TF": 49,
     "STATIC_TF": 48,
     "CLOSING_INJURY_TF": 45,
     "OTHER_DYNAMIC_TF": 41,
-    "HEAD_COMMITMENT_TF": 33,
-    "INJURY_TO_HEAD_TF": 27
+    "INJURY_TO_HEAD_TF": 26,
+    "FOOT_SPECIFIC_TF": 21,
+    "HEAD_COMMITMENT_TF": 20,
+    "HEAD_RETAINED_FOOT_CLOSE_TF": 14
   },
-  "motif_wnt_dependent_count": 118
+  "motif_wnt_dependent_count": 48,
+  "motif_wnt_dep_dd_fdr_count": 107,
+  "motif_wnt_dep_with_preshift_count": 15
 }
