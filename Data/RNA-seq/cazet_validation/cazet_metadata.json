@@ -1,0 +1,130 @@
+{
+  "source_dataset": "GSE152994 (Cazet & Juliano 2021, eLife 10:e60562)",
+  "n_raw_genes": 33820,
+  "n_active_genes": 18077,
+  "n_samples": 42,
+  "tmm_ref_sample": "8H_2",
+  "tmm_factor_range": [
+    0.8211,
+    1.168
+  ],
+  "untreated_head_lib_zeros_rho": 0.2797,
+  "untreated_head_lib_zeros_p": 0.37856866966230307,
+  "untreated_foot_lib_zeros_rho": -0.6224,
+  "untreated_foot_lib_zeros_p": 0.030675895061640132,
+  "lw_shrinkage": 0.140933,
+  "lw_cond": 43.0822,
+  "pathway_coverage": {
+    "Wnt_canonical": {
+      "orig": 57,
+      "mapped": 54,
+      "pct": 94.7
+    },
+    "Wnt_other": {
+      "orig": 161,
+      "mapped": 158,
+      "pct": 98.1
+    },
+    "AP_patterning": {
+      "orig": 84,
+      "mapped": 75,
+      "pct": 89.3
+    },
+    "MAPK_cascade": {
+      "orig": 173,
+      "mapped": 165,
+      "pct": 95.4
+    },
+    "MAPK_pos_reg": {
+      "orig": 87,
+      "mapped": 76,
+      "pct": 87.4
+    },
+    "MAPK_neg_reg": {
+      "orig": 25,
+      "mapped": 24,
+      "pct": 96.0
+    },
+    "Innate_immune": {
+      "orig": 111,
+      "mapped": 108,
+      "pct": 97.3
+    },
+    "Oxidative_stress": {
+      "orig": 199,
+      "mapped": 196,
+      "pct": 98.5
+    },
+    "Endopeptidase_inhib": {
+      "orig": 15,
+      "mapped": 15,
+      "pct": 100.0
+    },
+    "ECM_organization": {
+      "orig": 124,
+      "mapped": 114,
+      "pct": 91.9
+    },
+    "Proteolysis": {
+      "orig": 299,
+      "mapped": 277,
+      "pct": 92.6
+    },
+    "K_ion_transport": {
+      "orig": 121,
+      "mapped": 86,
+      "pct": 71.1
+    },
+    "GPCR_signaling": {
+      "orig": 302,
+      "mapped": 244,
+      "pct": 80.8
+    }
+  },
+  "pathway_classes": {
+    "Wnt_canonical": "HEAD_SPECIFIC",
+    "Wnt_other": "GENERIC_INJURY",
+    "AP_patterning": "TRANSIENT_INJURY_THEN_HEAD",
+    "MAPK_cascade": "GENERIC_INJURY",
+    "MAPK_pos_reg": "GENERIC_INJURY",
+    "MAPK_neg_reg": "QUIET_THROUGH_12H",
+    "Innate_immune": "GENERIC_INJURY",
+    "Oxidative_stress": "GENERIC_INJURY",
+    "Endopeptidase_inhib": "QUIET_THROUGH_12H",
+    "ECM_organization": "QUIET_THROUGH_12H",
+    "Proteolysis": "GENERIC_INJURY",
+    "K_ion_transport": "QUIET_THROUGH_12H",
+    "GPCR_signaling": "GENERIC_INJURY"
+  },
+  "pathway_wnt_dependent": {
+    "Wnt_canonical": true,
+    "Wnt_other": true,
+    "AP_patterning": true,
+    "MAPK_cascade": true,
+    "MAPK_pos_reg": false,
+    "MAPK_neg_reg": true,
+    "Innate_immune": true,
+    "Oxidative_stress": false,
+    "Endopeptidase_inhib": false,
+    "ECM_organization": false,
+    "Proteolysis": true,
+    "K_ion_transport": false,
+    "GPCR_signaling": false
+  },
+  "gene_class_counts_all_active": {
+    "STATIC": 15717,
+    "OTHER_DYNAMIC": 1150,
+    "GENERIC_INJURY": 1076,
+    "HEAD_SPECIFIC": 80,
+    "FOOT_SPECIFIC": 29,
+    "TRANSIENT_INJURY_THEN_HEAD": 25
+  },
+  "gene_wnt_dependent_count": 1223,
+  "combat_flagged_in_cazet_counts": {
+    "STATIC": 58,
+    "GENERIC_INJURY": 17,
+    "OTHER_DYNAMIC": 7,
+    "FOOT_SPECIFIC": 2
+  },
+  "biology_gate_passed": true
+}

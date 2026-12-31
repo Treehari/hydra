@@ -1,0 +1,128 @@
+{
+  "n_active_genes": 17064,
+  "n_annotated": 10300,
+  "n_unannotated": 6764,
+  "n_leak_flagged": 160,
+  "n_leak_cond_a": 54,
+  "n_leak_cond_b": 156,
+  "n_kept_pathways": 13,
+  "kept_pathways": [
+    "Wnt_canonical",
+    "Wnt_other",
+    "AP_patterning",
+    "MAPK_cascade",
+    "MAPK_pos_reg",
+    "MAPK_neg_reg",
+    "Innate_immune",
+    "Oxidative_stress",
+    "Endopeptidase_inhib",
+    "ECM_organization",
+    "Proteolysis",
+    "K_ion_transport",
+    "GPCR_signaling"
+  ],
+  "dropped_pathways": {
+    "ERK_cascade": "overlap>0.70 with MAPK_cascade (1.000)",
+    "Stress_MAPK": "size<10 (n=9)"
+  },
+  "wnt3_in_wnt_canonical": true,
+  "wnt3_in_wnt_signaling": true,
+  "pca_var_exp": [
+    52.9763,
+    19.5726,
+    9.9208
+  ],
+  "pca_method": "centered_unstandardized_GSVA_30_Bud_Reg",
+  "lw_shrinkage": 0.614292,
+  "lw_cond": 4.0592,
+  "pooled_rms_noise_eps": 0.359845,
+  "pooled_mean_noise_eps": 0.326099,
+  "obo_version": "releases/2026-07-26",
+  "obo_md5": "26de643e50af9a1588f9a31062348cc4",
+  "reg_depth_zeros_rho": -0.665934,
+  "reg_depth_zeros_p": 0.00932299909684176,
+  "bud_depth_zeros_rho": 0.058824,
+  "bud_depth_zeros_p": 0.8286807500332258,
+  "qsmooth_identical_pairs": 18,
+  "qsmooth_check_n_genes": 17438,
+  "qsmooth_cross_cond_identical_pairs": [
+    [
+      "Bud_RNA_Stage6_rep1",
+      "Bud_RNA_Stage7_rep2"
+    ],
+    [
+      "Bud_RNA_Stage6_rep2",
+      "Bud_RNA_Stage7_rep1"
+    ]
+  ],
+  "swap_sensitivity": {
+    "published": {
+      "s6_eps": 0.6337,
+      "s7_eps": 0.3946,
+      "pooled_rms_noise_eps": 0.359845,
+      "lw_shrinkage": 0.614292,
+      "lw_cond": 4.0592,
+      "bud_reliable_steps": [
+        "S1->S3",
+        "S7->S8"
+      ],
+      "trg_bud_reliable_steps": [
+        "S1->S3",
+        "S7->S8"
+      ]
+    },
+    "swap_bio_S6r1_S7r2": {
+      "s6_eps": 0.5241,
+      "s7_eps": 0.4666,
+      "pooled_rms_noise_eps": 0.353784,
+      "lw_shrinkage": 0.437109,
+      "lw_cond": 8.3396,
+      "bud_reliable_steps": [
+        "S1->S3"
+      ],
+      "trg_bud_reliable_steps": [
+        "S1->S3"
+      ]
+    },
+    "swap_qsmooth_S6r1_S7r1": {
+      "s6_eps": 0.4382,
+      "s7_eps": 0.8115,
+      "pooled_rms_noise_eps": 0.386059,
+      "lw_shrinkage": 0.606195,
+      "lw_cond": 4.8726,
+      "bud_reliable_steps": [
+        "S1->S3"
+      ],
+      "trg_bud_reliable_steps": [
+        "S1->S3"
+      ]
+    },
+    "drop_S6_S7": {
+      "s6_eps": null,
+      "s7_eps": null,
+      "pooled_rms_noise_eps": 0.326403,
+      "lw_shrinkage": 0.654747,
+      "lw_cond": 3.327,
+      "bud_reliable_steps": [
+        "S1->S3"
+      ],
+      "trg_bud_reliable_steps": [
+        "S1->S3",
+        "S5->S8"
+      ]
+    }
+  },
+  "reg_cum_disp_vs_zeros_rho": -0.821429,
+  "reg_cum_disp_vs_zeros_p": 0.023448808345691505,
+  "trg_pca_var_exp": [
+    46.1744,
+    21.4244
+  ],
+  "gsva_params": {
+    "kcdf": "Gaussian",
+    "bandwidth": "sd(ddof=1)/4",
+    "tau": 1.0,
+    "mx_diff": true,
+    "rank_universe": 17064
+  }
+}
