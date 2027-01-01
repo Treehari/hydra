@@ -27,7 +27,7 @@ How can we **decouple generic injury response from de novo head-organizer genesi
 | **Middle** (`12–24 h` ↔ `S6–S10`) | **CONVERGE** | **`M4`** | Both switch on the exact same Wnt head-organizer blueprint |
 | **Late** (`48 h` ↔ `S8–S10`) | **PARTIAL** | `M1–M3` OFF, `M5` ON vs `M7` high | Healing ends alarm & starts tentacles; buds already carry mature tentacles & base |
 
-**Two honest limits:**
+**Two limits:**
 - **Missing Stage 1 DNA switch:** No lab has sequenced chromatin (`ATAC-seq`/`ChIP-seq`) across budding `S1–S10`, so we can map healing's DNA triggers (`CREB/AP-1`, `ETS`, `TEAD`, `TCF/LEF`, `Sox2`, `Zic`) but not budding's uninjured starting trigger.
 - **Tissue mix in `M6–M7`:** Published bud samples physically included more lower-body/foot and mature tentacle tissue than the cut healing tips, so part of `M6–M7` reflects anatomy and timing rather than a separate hidden code.
 
