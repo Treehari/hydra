@@ -2,40 +2,40 @@
 
 ## Research Question
 
-How can we **decouple generic injury response from de novo head-organizer genesis** in *Hydra vulgaris*, pinpoint **where head regeneration (`Reg 0–48 h`) and asexual budding (`Bud S1–S10`) truly converge vs. diverge**, and identify the **upstream chromatin triggers** that open DNA for healing vs. head commitment?
+Decouple generic injury response from de novo head-organizer genesis in *Hydra vulgaris*, map where head regeneration (`Reg 0–48 h`) and asexual budding (`Bud S1–S10`) converge versus diverge, and identify the upstream chromatin accessibility triggers associated with injury response and head commitment.
 
 ---
 
-## TL;DR — How *Hydra* Heals vs. Breeds (Step-by-Step)
+## TL;DR — Head Regeneration vs. Budding (Step-by-Step)
 
-**Bottom line:** Healing and budding start differently — healing has to run an emergency damage-and-reset routine first — then **meet at the exact same Wnt head-organizer blueprint (`M4`) at 12–24 h**, before buds finish mature tentacles and nerve hardware faster.
+**Overview:** Head regeneration and asexual budding initiate through distinct transcriptional programs. Regeneration activates an acute injury and body-column repression phase prior to organizer induction. Both processes converge on the shared Wnt head-organizer module (`M4`) at **12–24 h** (`Reg`) and **Stages 6–10** (`Bud`), while tentacle and neural differentiation programs (`M5`, `M7`) progress earlier in budding than in 48 h regenerates.
 
-### Path A — Healing a Cut Head (`0 → 48 h`)
-1. **0–3 h — Wound alarm & erase old body *(SPLIT)*:** Head and foot cuts react identically. `CREB/AP-1` and `ETS` pry open DNA for **`M1` (Early Wound: `c-Fos`, `Jun`)**, while **`M2` (Trunk Shutdown)** and **`TEAD`** (tissue-tension switches) shut off the old mid-body identity.
-2. **6–12 h — Commit to "head":** A healing-only burst (**`M3`**) peaks at `12 h`. Meanwhile **Wnt signaling** unlocks head switches (**`TCF/LEF`**, **`Sox2`**, **`Zic`**) to start **`M4` (Core Head Organizer: `Wnt3`, `wnt7`, `wnt9/10c`, `brachyury1`, `prdl-a`, `sp5`, `tcf`)**.
-3. **12–24 h — Lock in the head command center *(CONVERGE)*:** **`M4`** reaches the same active state seen in mid-to-late buds (`Stages 6–10`).
-4. **24–48 h — Stand down & grow tentacles:** The wound alarm (`M1–M3`) shuts off and **`M5` (Delayed Tentacle/TRG)** switches on.
+### Path A — Head Regeneration (`0 → 48 h`)
+1. **0–3 h — Generic injury response and trunk repression *(divergent)*:** Head and foot amputations show equivalent responses at `3 hpa`. `CREB/AP-1` and `ETS` motifs gain accessibility alongside **`M1` (Early Wound: `c-Fos`, `Jun`)**, while **`M2` (Trunk Shutdown)** and **`TEAD`** motifs decrease in accessibility, downregulating mid-body column transcripts.
+2. **6–12 h — Head commitment:** A regeneration-specific transcriptional wave (**`M3`**) peaks at `12 h`. Concurrently, **Wnt-dependent signaling** increases accessibility at head-associated motifs (**`TCF/LEF`**, **`Sox2`**, **`Zic`**) and initiates **`M4` (Core Head Organizer: `Wnt3`, `wnt7`, `wnt9/10c`, `brachyury1`, `prdl-a`, `sp5`, `tcf`)**.
+3. **12–24 h — Organizer convergence *(convergent)*:** **`M4`** reaches expression levels matching mid-to-late buds (`Stages 6–10`).
+4. **24–48 h — Injury resolution and tentacle initiation:** Regeneration-specific modules (`M1–M3`) decline toward baseline and **`M5` (Delayed Tentacle/TRG)** increases in expression.
 
-### Path B — Breeding / Budding (`Stages 1 → 10`)
-1. **Stage 1 — Start from the budding zone *(SPLIT — no alarm)*:** A bulge forms on the lower body wall with **no** wound alarm (`M1–M3` stay flat). **`M6` (Budding-Zone / Base)** starts high and fades as the bud grows.
-2. **Stages 3–6 — Quietly turn on the same head blueprint *(CONVERGE)*:** The bud tip activates the **exact same `M4` Core Head Organizer** as `12–24 h` healing.
-3. **Stages 7–10 — Build tentacles & pinch off *(AHEAD of 48 h healing)*:** **`M5`** and **`M7` (Tentacle & Nerve-Net Hardware)** surge high by `Stage 8` as the bud matures and detaches.
+### Path B — Asexual Budding (`Stages 1 → 10`)
+1. **Stage 1 — Budding-zone initiation *(divergent — no injury wave)*:** Outgrowth begins in the lower body column with `M1–M3` remaining flat. **`M6` (Budding-Zone / Base)** starts high and declines as the bud elongates.
+2. **Stages 3–6 — Head-organizer activation *(convergent)*:** The bud tip activates the **`M4` Core Head Organizer** shared with `12–24 h` regeneration.
+3. **Stages 7–10 — Tentacle and nerve-net maturation:** **`M5`** and **`M7` (Tentacle & Nerve-Net)** peak by `Stage 8` as tentacles elongate and the bud separates from the parent.
 
-| Phase | Healing vs. Budding | Gene Sets | What the Animal Is Doing |
+| Phase | Relationship | Modules | Process Summary |
 | :--- | :--- | :--- | :--- |
-| **Start** (`0–12 h` vs `S1`) | **SPLIT** | `M1–M3` vs `M6` | Healing fires alarm & resets trunk; budding skips injury and starts at the base |
-| **Middle** (`12–24 h` ↔ `S6–S10`) | **CONVERGE** | **`M4`** | Both switch on the exact same Wnt head-organizer blueprint |
-| **Late** (`48 h` ↔ `S8–S10`) | **PARTIAL** | `M1–M3` OFF, `M5` ON vs `M7` high | Healing ends alarm & starts tentacles; buds already carry mature tentacles & base |
+| **Early** (`0–12 h` vs `S1`) | **Divergent** | `M1–M3` vs `M6` | Regeneration activates injury response and represses trunk identity; budding initiates from the budding zone without an injury wave |
+| **Middle** (`12–24 h` ↔ `S6–S10`) | **Convergent** | **`M4`** | Both processes activate the shared Wnt head-organizer module |
+| **Late** (`48 h` ↔ `S8–S10`) | **Partial** | `M1–M3` down, `M5` up vs `M7` high | Injury modules resolve and tentacle genes initiate in regeneration; buds exhibit further tentacle, neural, and basal maturation |
 
 **Two limits:**
-- **Missing Stage 1 DNA switch:** No lab has sequenced chromatin (`ATAC-seq`/`ChIP-seq`) across budding `S1–S10`, so we can map healing's DNA triggers (`CREB/AP-1`, `ETS`, `TEAD`, `TCF/LEF`, `Sox2`, `Zic`) but not budding's uninjured starting trigger.
-- **Tissue mix in `M6–M7`:** Published bud samples physically included more lower-body/foot and mature tentacle tissue than the cut healing tips, so part of `M6–M7` reflects anatomy and timing rather than a separate hidden code.
+- **No budding chromatin time series:** Public `ATAC-seq`/`ChIP-seq` datasets do not span budding stages `S1–S10`, so chromatin triggers are resolved for regeneration (`CREB/AP-1`, `ETS`, `TEAD`, `TCF/LEF`, `Sox2`, `Zic`) but not for uninjured budding initiation.
+- **Tissue-composition differences in `M6–M7`:** Published bud samples contain a higher proportion of lower-body/foot and mature tentacle tissue than amputated regenerating tips; part of the `M6–M7` signal reflects sampling anatomy and developmental timing rather than distinct regulatory programs.
 
 ---
 
 ## Summary of Findings
 
-### 1. True Convergence vs. Divergence (`K = 7` Unsupervised Co-Expression Modules)
+### 1. Convergence vs. Divergence (`K = 7` Unsupervised Co-Expression Modules)
 Across all **3,103 dynamic, leak-free genes** in Murad et al. (2021) `GSE127279` (`1,615` annotated + `1,488` unannotated [`48%`]), Ward hierarchical clustering on z-scored 30-sample `log2(TPM+1)` profiles separates regeneration-only, budding-only, and shared oral programs (with `169` non-metazoan/TE hits flagged and excluded from `top5_hub_genes`: `63` `TE_RETRO`, `63` `PLANT_FUNGI`, `36` `BACT_ARCHAEA`, `7` `VIRAL`):
 
 | Module | Class | Timing / Role | Verified Markers & Clean Hubs |
@@ -71,12 +71,12 @@ Auditing Cazet ATAC-seq (**`71` replicates**, **`105,861` active peaks** of `115
 - **Directional TF motif waves (`48` strict direct-verified Wnt-dep [`15` pre-shifted at `0iH`], vs. `107` `dd_fdr`):**
   - **0–3 h generic injury opening (`INJURY_TRIGGER_TF = 68`):** **`bZIP (CREB/AP-1)`** (`Atf1`, `JunD`, `Atf7`, `CRE`, `Atf2`), **`Egr1/2`**, and **`ETS`**.
   - **0–12 h chromatin closing (`CLOSING_INJURY_TF = 45`):** **`TEAD`/`TEAD2`** (Hippo/mechanical-tension reset), **`CRX`** (`K50`-homeobox/*Otx*-like), **`GATA`**, **`ZFX`**, **`RAR:RXR`**, **`Nkx3.1`**, and **`Rfx5`**.
-  - **8–12 h head-opening (`HEAD_COMMITMENT_TF = 20`, `INJURY_TO_HEAD_TF = 26`):** Direct `iCRT14`-suppressed **`TCF/LEF (HMG)`** (`Tcf4`, `TCFL2`, `Tcf3`), **`Sox2 (HMG)`** (`g12567`), **`Zic (Zf)`** (`0i−0 = +0.18, 12i−12 = -2.87` — cleanest direct head motif!), and **`Phox2a (Homeobox)`** proxy (`TAAT` homeoboxes). `Lhx1` is cleanly dropped from `wnt_dependent` (`0i−0 = +5.14, 12i−12 = +0.15`), and **`Smad2/3/4`** are cleanly separated as **`HEAD_RETAINED_FOOT_CLOSE_TF` (`14` motifs)**. Triple-corroborated against Murad `evab221.pdf` on **`Sox2`**, **`Zic`**, and **`Pax5`**.
-  - **True foot-opening (`FOOT_SPECIFIC_TF = 21`):** **`Tcf12 (bHLH)`**, **`Sox6 (HMG)`**, **`Mef2c/Mef2d (MADS)`**, and **`T1ISRE (IRF)`** — cleanly separated from **`49` `FOOT_RETAINED_HEAD_CLOSE_TF` motifs** (incl. `BMAL1`, `CLOCK`, `CTCF`).
+  - **8–12 h head-opening (`HEAD_COMMITMENT_TF = 20`, `INJURY_TO_HEAD_TF = 26`):** Direct `iCRT14`-suppressed **`TCF/LEF (HMG)`** (`Tcf4`, `TCFL2`, `Tcf3`), **`Sox2 (HMG)`** (`g12567`), **`Zic (Zf)`** (`0i−0 = +0.18, 12i−12 = -2.87`, minimal pre-shift), and **`Phox2a (Homeobox)`** proxy (`TAAT` homeoboxes). `Lhx1` is excluded from `wnt_dependent` (`0i−0 = +5.14, 12i−12 = +0.15`), and **`Smad2/3/4`** are classified as **`HEAD_RETAINED_FOOT_CLOSE_TF` (`14` motifs)**. Corroborated against Murad `evab221.pdf` on **`Sox2`**, **`Zic`**, and **`Pax5`**.
+  - **Foot-opening (`FOOT_SPECIFIC_TF = 21`):** **`Tcf12 (bHLH)`**, **`Sox6 (HMG)`**, **`Mef2c/Mef2d (MADS)`**, and **`T1ISRE (IRF)`**, separated from **`49` `FOOT_RETAINED_HEAD_CLOSE_TF` motifs** (incl. `BMAL1`, `CLOCK`, `CTCF`).
 
 ### 4. Published Data-Integrity Audit (`GSE127279`)
 - Flagged **`160` genes** with linear `ComBat` leakage from `body_map`/`Reg` into `Bud` (`54` condition A, `156` condition B).
-- Caught an exact published cross-condition `qsmooth` replicate lock/swap (**`Bud_RNA_Stage6_rep1 ↔ Bud_RNA_Stage7_rep2`** and **`Bud_RNA_Stage6_rep2 ↔ Bud_RNA_Stage7_rep1`**; `18/20` within-condition identical pairs on the raw `17,438`-gene matrix). In every swap/drop sensitivity mode, the apparent `Bud S7→S8` jump collapses (`3.06 → 1.01–1.38`).
+- Identified a published cross-condition `qsmooth` replicate swap (**`Bud_RNA_Stage6_rep1 ↔ Bud_RNA_Stage7_rep2`** and **`Bud_RNA_Stage6_rep2 ↔ Bud_RNA_Stage7_rep1`**; `18/20` within-condition identical pairs on the raw `17,438`-gene matrix). In every swap/drop sensitivity mode, the apparent `Bud S7→S8` jump collapses (`3.06 → 1.01–1.38`).
 - Documented significant `Reg` zero-count sequencing-depth drift (`rho = -0.666`, `p = 0.0093`) vs. none in `Bud` (`rho = 0.059`, `p = 0.829`).
 
 ---
@@ -89,8 +89,8 @@ Auditing Cazet ATAC-seq (**`71` replicates**, **`105,861` active peaks** of `115
 - **`K = 7` Clustering Stability & Depth Collinearity:** Disjoint split-half (`rep1` vs. `rep2`) Ward stability is **`ARI = 0.298`** (`M4` Jaccard `0.145–0.227`, `M6` `0.839–0.843`), and `M4–M7` correlate strongly with `Reg` zero counts (`M4 ρ = −1.000`, `M5 −0.964`, `M6 +0.929`, `M7 −0.821`). `M4` alone validates strongly as oral-enriched in Cazet `≤12 h` (`9.6%` head vs. `0.4–2.9%` elsewhere), while `M5`/`M6`/`M7` are `79.6–84.1%` static at `≤12 h`.
 - **Scaffold-Level ATAC Null:** `atac_scaffold_vs_coexpr_modules.csv` sits flat at genome-wide active-peak background (`4.35%` injury / `1.45%` head / `0.51%` foot) and is explicitly labeled `UNINFORMATIVE_SCAFFOLD_BACKGROUND_NULL` until nearest-TSS GFF3 mapping is added.
 
-### Explicitly Localized Public-Data Gaps
-1. **No public `ATAC-seq`/`ChIP-seq` across budding stages `S1–S10`:** Neither Murad nor Cazet profiled chromatin accessibility across budding stages (only regeneration timepoints and static adult tissues exist), making `Bud S1–S10` ATAC-seq the concrete wet-lab follow-up justified by this study.
+### Public-Data Gaps
+1. **No public `ATAC-seq`/`ChIP-seq` across budding stages `S1–S10`:** Neither Murad nor Cazet profiled chromatin accessibility across budding stages (only regeneration timepoints and static adult tissues exist), making `Bud S1–S10` ATAC-seq the primary experimental gap for resolving budding initiation.
 2. **Minute-0 physical triggers (`0–15 min`):** Instantaneous `Ca²⁺` waves, `ROS` bursts, and `pERK`/`pCREB` phosphorylation precede chromatin opening and RNA transcription; they require live imaging or phospho-proteomics/inhibitors (Wenger et al. 2014 `PMID 25086685`; Chera et al. 2009 `PMID 19686688`).
 
 ---
@@ -180,11 +180,11 @@ Database usage notices are recorded in [`.licenses/`](.licenses/) (NCBI Taxonomy
 
 ### Phase 2 — Exploratory GSVA Dynamics & Simulations (Option 2 — Plan v3)
 - [x] Build and run prototype [archive/scripts/pathway_dynamics.py](archive/scripts/pathway_dynamics.py) — uncovered linear `ComBat` flat leakage from `body_map`/`Reg` into `Bud`
-- [x] Audit individual *Hydra* genes inside candidate GO terms (dropped 5 noisy terms; caught leaf-only GO tags and non-metazoan transfers)
+- [x] Audit individual *Hydra* genes inside candidate GO terms (dropped 5 noisy terms; identified leaf-only GO tags and non-metazoan transfers)
 - [x] Complete 3-round 4-specialist Swarm screening reaching unanimous `APPROVED` on Plan v3
 - [x] Implement and run [scripts/gsva_dynamics.py](scripts/gsva_dynamics.py) — `17,064` active genes, `13` clean DAG-propagated metazoan GO pathways, `160` leakage-flagged genes, Ledoit–Wolf shrinkage, `17` CSVs + [run_metadata.json](Data/RNA-seq/gsva_v3/run_metadata.json) with zero NaNs
 - [x] Build [scripts/gsva_simulation.py](scripts/gsva_simulation.py) and render [sim1_dual_clock_gsva_simulation.gif](Data/RNA-seq/gsva_v3/figures/sim1_dual_clock_gsva_simulation.gif), [sim2_pathway_wave_simulation.gif](Data/RNA-seq/gsva_v3/figures/sim2_pathway_wave_simulation.gif), and [fig_qc_and_sensitivity.png](Data/RNA-seq/gsva_v3/figures/fig_qc_and_sensitivity.png)
-- [x] Complete independent Swarm post-run verification (`math-critic`, `bio-critic`) — caught the exact published `Bud S6_rep1 ↔ S7_rep2` cross-swap in `GSE127279_Hydra_TPM.txt.gz`
+- [x] Complete independent Swarm post-run verification (`math-critic`, `bio-critic`) — identified the published `Bud S6_rep1 ↔ S7_rep2` cross-swap in `GSE127279_Hydra_TPM.txt.gz`
 - [x] Update [scripts/gsva_simulation.py](scripts/gsva_simulation.py) so `--show` opens paused at Frame 0 with `Play`/`Pause`, `Reset`, `Frame` slider, keyboard stepping, and `--sim` / `--export` flags
 
 ### Phase 3 — Immediate Option 2 Refinements & Follow-Ups
@@ -193,7 +193,7 @@ Database usage notices are recorded in [`.licenses/`](.licenses/) (NCBI Taxonomy
 - [x] Inspect leading-edge genes in the top-separating pathways and `Unnamed_TRG_PC1` (`leading_edge_pathways.csv`, `leading_edge_trg_pc1.csv`, `top_discriminators_summary.csv`) — top 20 `+PC1` TRGs are 17/20 head/tentacle-specific (`12 Tentacles + 5 Hypostome`, `3 Foot`), while 12/20 `-PC1` TRGs are `BuddingZone`-specific
 - [x] Fix the `qsmooth` identical-pair diagnostic in [scripts/gsva_dynamics.py](scripts/gsva_dynamics.py) to check the raw `17,438`-gene matrix — confirmed `18/20` identical within-condition pairs + the 2 exact `S6↔S7` cross-condition locks in [run_metadata.json](Data/RNA-seq/gsva_v3/run_metadata.json)
 
-### Phase 4 — Gold-Standard Raw Data Confirmation (Option 1 — if needed for final claims)
+### Phase 4 — Raw Data Confirmation (Option 1 — if needed for final claims)
 - [ ] Inspect raw `SRP187047` FASTQ headers to recover true flowcell/lane batch IDs and verify `Bud S6`/`S7` sample identity
 - [ ] Stream-quantify the 40 paired-end FASTQs with Salmon/kallisto against archived `hydra2.0_genemodels.nt.gz` (no `ComBat`, no `qsmooth`)
 - [ ] Re-run [scripts/gsva_dynamics.py](scripts/gsva_dynamics.py) and [scripts/gsva_simulation.py](scripts/gsva_simulation.py) on clean raw counts / TMM-logCPM or VST
